@@ -264,6 +264,24 @@ read -r answer </dev/tty
 [ "$answer" = "$mode-$t" ] || { say 'Cancelled. No changes.' 'Dibatalkan. Tiada perubahan.'; exit 1; }
 say 'DO NOT TURN OFF THE MODEM' 'JANGAN MATIKAN MODEM'
 step 1 'Preparing installer' 'Menyediakan pemasang'
+# BusyBox awk %c drops NUL bytes. Only octal text enters shell variables.
+encode_record(){
+ hexbytes=${next#????????????????}
+ [ "${#hexbytes}" = 16 ] || die encoding
+ case "$hexbytes" in *[!0-9a-f]*) die encoding;; esac
+ while [ -n "$hexbytes" ]; do
+  rest=${hexbytes#??}
+  octet=${hexbytes%"$rest"}
+  printf '%b' "$(printf '\\0%03o' "$((0x$octet))")" || return 1
+  hexbytes=$rest
+ done
+}
+verify_record(){
+ [ "$(wc -c <"$L/record")" -eq 8 ] || die encoding
+ [ "$(hexdump -v -e '1/1 "%02x"' "$L/record")" = "${next#????????????????}" ] || die encoding
+}
+encode_record >"$L/record" || die encoding
+verify_record
 fetch(){
  download "$1" "$L/download"
  [ "$(hash "$L/download")" = "$2" ] || die download
@@ -315,8 +333,7 @@ fi
 pair || die "exact staged images required"
 step 7 'Images verified. Setting trial boot' 'Imej disahkan. Menetapkan but percubaan'
 say "STAGED_SHA256=PASS" "[LULUS] Imej pada slot sasaran sah."
-printf '%s' "${next#????????????????}" | awk 'BEGIN{h="0123456789abcdef"}{for(i=1;i<=16;i+=2)printf "%c",16*(index(h,substr($0,i,1))-1)+index(h,substr($0,i+1,1))-1}' >"$L/record"
-[ "$(hexdump -v -e '1/1 "%02x"' "$L/record")" = "${next#????????????????}" ] || die encoding
+verify_record
 guard
 unlock /dev/mmcblk0p1
 [ "$(record)" = "$initial" ] || die changed

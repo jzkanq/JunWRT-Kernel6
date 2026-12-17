@@ -71,7 +71,11 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   assert misc.read_bytes()==expected
   misc.write_bytes(initial)
   assert misc.read_bytes()==initial and not P('rebooted').exists()
-  run('trial');assert P('rebooted').exists();P('rebooted').unlink()
+  # Recover from a fully staged pair without downloading or rewriting images.
+  before=[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]
+  run('trial')
+  assert before==[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]
+  assert P('rebooted').exists();P('rebooted').unlink()
   assert misc.read_bytes()==initial[:-8]+bytes.fromhex('0e0201000f030000' if a=='a' else '0f0300000e020100')
   assert P(f'dev/mmcblk0p{root}').read_bytes()==saved
   put('proc/cmdline',f'bootslot={b} root=./dev/mmcblk0p{dest}\n')
