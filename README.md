@@ -16,6 +16,10 @@ Sambungkan kabel LAN dan log masuk melalui SSH sebagai `root`. Tampal arahan ini
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh
 ~~~
 
+Choose **1 for English** or **2 for Bahasa Melayu**, then press Enter. The remaining steps appear in your chosen language.
+
+Pilih **1 untuk bahasa Inggeris** atau **2 untuk Bahasa Melayu**, kemudian tekan Enter. Arahan seterusnya akan dipaparkan dalam bahasa pilihan anda.
+
 1. **Wait for CHECK PASSED / Tunggu SEMAKAN LULUS.** If you see STOP, send the error to your seller. Jika tertera BERHENTI, hantar mesej ralat kepada penjual.
 2. **Press 1 to continue or 0 to exit.** Tekan 1 untuk meneruskan atau 0 untuk keluar. Press Enter after your choice. Tekan Enter selepas memilih.
 3. **The target slot will be erased.** Type exactly what you see (`install-a` or `install-b`) and press Enter. Slot sasaran akan dipadam. Taip arahan yang dipaparkan dan tekan Enter.

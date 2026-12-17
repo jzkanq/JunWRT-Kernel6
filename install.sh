@@ -13,14 +13,48 @@ case "${1:---guide}" in
  --resume) mode=resume;;
  *) echo "Usage: sh install.sh [--check|--install-first-time|--trial|--resume]" >&2; exit 2;;
 esac
-die(){ echo "[STOP / BERHENTI] $*" >&2; exit 1; }
+echo 'JunWRT Carbon  |  AW1000 Ultra'
+while :; do
+ printf '\n1  English\n2  Bahasa Melayu\n\nChoose language / Pilih bahasa [1/2]: '
+ read -r lang </dev/tty || exit 1
+ case "$lang" in
+  1|2) printf '\n'; break;;
+  '') exit 0;;
+  *) echo '1 or 2 / 1 atau 2';;
+ esac
+done
+say(){
+ if [ "$lang" = 1 ]; then echo "$1"; else echo "$2"; fi
+}
+die(){
+ if [ "$lang" = 1 ]; then echo "[STOP] $*" >&2
+ else
+  case "$*" in
+   root) reason='Log masuk sebagai root.';;
+   busy) reason='Pemasang sedang berjalan.';;
+   crash) reason='Sistem tidak stabil. Jangan teruskan.';;
+   'empty proinfo') reason='Maklumat lesen tiada.';;
+   signature|'untrusted key') reason='Tandatangan atau kunci tidak sah.';;
+   download) reason='Muat turun atau semakan fail gagal.';;
+   memory|space) reason='Memori atau ruang tidak mencukupi.';;
+   'wait for bootguard') reason='Tunggu sehingga proses permulaan selesai.';;
+   stock|*stock*) reason='Gunakan sistem asal yang serasi.';;
+   *recovery*) reason='Status pemulihan belum disahkan.';;
+   *read-only*) reason='Gagal memulihkan perlindungan tulis.';;
+   readback|verification|trial|payload|boot|rootfs) reason='Pengesahan imej atau rekod but gagal.';;
+   *) reason='Semakan keselamatan gagal. Hubungi penjual.';;
+  esac
+  echo "[BERHENTI] $reason" >&2
+ fi
+ exit 1
+}
 step(){
- printf '\n[%-8s] %s/8  %s\n               %s\n' "$(echo '########' | cut -c1-"$1")" "$1" "$2" "$3"
+ printf '\n[%-8s] %s/8  %s\n' "$(echo '########' | cut -c1-"$1")" "$1" "$(say "$2" "$3")"
 }
 echo '===================================================='
-echo '  JunWRT Carbon  |  AW1000 Ultra  |  English / BM'
-echo '===================================================='
-echo 'Checking your modem... / Sedang menyemak modem...'
+
+
+say 'Checking your modem...' 'Sedang menyemak modem...'
 [ "$(id -u)" = 0 ] || die root
 L=/tmp/junwrt-r34.lock
 mkdir "$L" || die busy
@@ -33,8 +67,8 @@ restore(){
 opened=
 cleanup(){
  if [ "$?" != 0 ]; then
-  echo 'STOP / BERHENTI - Keep power on. Save the error and contact support.' >&2
-  echo 'Jangan matikan modem. Simpan mesej ralat dan hubungi penjual.' >&2
+say "STOP - Keep power on. Save the error and contact support." "BERHENTI - Jangan matikan modem. Simpan mesej ralat dan hubungi penjual." >&2
+
  fi
  restore
  rm -f "$L"/boot "$L"/root "$L"/download "$L"/blockdev "$L"/record "$L"/log "$L"/manifest.json "$L"/manifest.sig "$L"/ota-public.pem
@@ -118,7 +152,7 @@ identity(){
  attr 50 uevent | grep -qx PARTNAME=user_data || die userdata
  dmesg >"$L/log" || die dmesg
  [ -s "$L/log" ] || die empty-dmesg
- grep -Ei 'Kernel panic|Fatal exception|Internal error:|Oops:|(^|[[:space:]])BUG:|watchdog:.*hard LOCKUP' "$L/log" && die crash || [ "$?" = 1 ] || die grep
+ grep -Eiq 'Kernel panic|Fatal exception|Internal error:|Oops:|(^|[[:space:]])BUG:|watchdog:.*hard LOCKUP' "$L/log" && die crash || [ "$?" = 1 ] || die grep
 }
 guard(){
  identity
@@ -144,19 +178,19 @@ guard(){
 }
 hash(){ sha256sum "$1" | cut -d' ' -f1; }
 identity
-echo '[PASS / LULUS] Device and partitions / Modem dan partition'
-echo "ACTIVE_SLOT=$s"
-echo "TARGET_SLOT=$t"
+say "[PASS] Device and partitions" "[LULUS] Modem dan susun atur storan"
+say "ACTIVE_SLOT=$s" "Slot aktif = $s"
+say "TARGET_SLOT=$t" "Slot sasaran = $t"
 base=https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main
 download(){
- curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 --connect-timeout 20 --max-time 600 "$1" -o "$2" || die download
+ curl --proto '=https' --proto-redir '=https' -fsL --retry 3 --connect-timeout 20 --max-time 600 "$1" -o "$2" || die download
 }
 # Only the public key fingerprint is pinned here.
 for f in ota-public.pem manifest.json manifest.sig; do
  download "$base/$f" "$L/$f"
 done
 [ "$(hash "$L/ota-public.pem")" = "3012acfd52dbc71fd5daae3cb0a3b521366156269953dc3b3e8e80ff23b34cfe" ] || die "untrusted key"
-openssl dgst -sha256 -verify "$L/ota-public.pem" -signature "$L/manifest.sig" "$L/manifest.json" || die signature
+openssl dgst -sha256 -verify "$L/ota-public.pem" -signature "$L/manifest.sig" "$L/manifest.json" >/dev/null 2>&1 || die signature
 field(){ jsonfilter -i "$L/manifest.json" -e "@.$1"; }
 digest(){
  value=$(field "$1") || die "$1"
@@ -178,17 +212,17 @@ boot_b=$(digest boot_b)
 rootgz=$(digest root_gz)
 gz=$(digest "boot_${t}_gz")
 helper=$(digest blockdev)
-echo "[PASS / LULUS] Signed release / Tandatangan sah   BUILD=$build"
-echo "MANIFEST=PASS BUILD=$build"
+say "[PASS] Signed release" "[LULUS] Tandatangan sah"
+say "MANIFEST=PASS BUILD=$build" "Versi binaan = $build"
 if [ "$mode" = resume ]; then
  [ "$(uname -r)" = 6.12.118 ] && [ "$(cat /etc/telstra-image)" = 612-39 ] || die "Carbon not running, no changes"
  [ -f /tmp/bootguard.ok ] || die "wait for bootguard"
  case "$s" in a) want="$boot_a";; b) want="$boot_b";; esac
  [ "$(hash "$(node "$activeboot")")" = "$want" ] || die boot
  [ "$(head -c "$bytes" "$r" | sha256sum | cut -d' ' -f1)" = "$system" ] || die rootfs
- echo "FIRMWARE_SHA256=PASS FLASH=NO REBOOT=NO"
- echo '[PASS / LULUS] Boot verified / But disahkan'
- echo "Verified Carbon build $build on $s. Record $(record). No commit."
+say "FIRMWARE_SHA256=PASS FLASH=NO REBOOT=NO" "SHA256 sah. Tiada perubahan atau mula semula."
+say "[PASS] Boot verified" "[LULUS] But disahkan"
+say "Verified Carbon build $build on $s. Record $(record). No commit." "Carbon binaan $build disahkan pada slot $s. Rekod $(record). Slot belum ditetapkan secara kekal."
  exit 0
 fi
 initial=$(record)
@@ -196,39 +230,39 @@ baseline="$initial:$(slot_plan "$s" "$r" "rootfs_$s" "boot_$t" "rootfs_$t" appro
 guard
 set -- $plan
 boot=$(node "$3"); root=$(node "$4"); bootsha=$5; next=$6
-echo "Running $s preserved. Target $t ($boot $root). Confirm stock and per-chip licence independently."
-echo PREFLIGHT=PASS
-echo '[PASS] CHECK PASSED / SEMAKAN LULUS'
-echo "Keep slot $s | Target slot $t / Kekalkan slot $s | Sasaran slot $t"
+say "Check stock health and licence independently." "Pastikan sistem asal stabil dan lesen sah."
+say "PREFLIGHT=PASS" "Semakan awal berjaya."
+say "[PASS] CHECK PASSED" "[LULUS] SEMAKAN LULUS"
+say "Keep slot $s | Target slot $t" "Slot $s dikekalkan | Slot sasaran $t"
 if [ "$mode" = check ]; then
- echo "FLASH=NO REBOOT=NO"
+say "FLASH=NO REBOOT=NO" "Tiada perubahan. Modem tidak dimulakan semula."
  exit 0
 fi
 if [ "$mode" = guide ]; then
- echo 'No changes yet. / Belum ada perubahan.'
- echo '1  Install JunWRT / Pasang JunWRT'
- echo '0  Exit safely / Keluar dengan selamat'
- printf 'Choose / Pilih [0]: '
+say 'No changes yet.' 'Belum ada perubahan.'
+say '1  Install JunWRT' '1  Pasang JunWRT'
+say '0  Exit safely' '0  Keluar dengan selamat'
+ printf '%s' "$(say 'Choose [0]: ' 'Pilih [0]: ')"
  read -r choice </dev/tty || choice=0
  if [ "$choice" != 1 ]; then
-  echo 'Cancelled / Dibatalkan   FLASH=NO REBOOT=NO'
+say "Cancelled. FLASH=NO REBOOT=NO" "Dibatalkan. Tiada perubahan."
   exit 0
  fi
  mode=install
 fi
 if [ "$mode" = install ]; then
- echo "WARNING: Slot $t will be erased. The modem will restart."
- echo "AMARAN: Slot $t akan dipadam. Modem akan dimulakan semula."
+say "WARNING: Slot $t will be erased. The modem will restart." "AMARAN: Slot $t akan dipadam. Modem akan dimulakan semula."
+
 else
- echo 'Trial boot and restart / But percubaan dan mula semula'
+say 'Trial boot and restart' 'But percubaan dan mula semula'
 fi
-echo 'Continue only with healthy stock, verified licence and backups.'
-echo 'Teruskan hanya jika sistem asal stabil, lesen sah dan sandaran tersedia.'
-echo 'Press Enter to cancel. / Tekan Enter untuk batal.'
-printf 'Type / Taip %s-%s : ' "$mode" "$t"
+say "Continue only with healthy stock, verified licence and backups." "Teruskan hanya jika sistem asal stabil, lesen sah dan sandaran tersedia."
+
+say 'Press Enter to cancel.' 'Tekan Enter untuk batal.'
+printf '%s %s-%s : ' "$(say Type Taip)" "$mode" "$t"
 read -r answer </dev/tty
-[ "$answer" = "$mode-$t" ] || { echo 'Cancelled / Dibatalkan   FLASH=NO REBOOT=NO'; exit 1; }
-echo 'DO NOT TURN OFF THE MODEM / JANGAN MATIKAN MODEM'
+[ "$answer" = "$mode-$t" ] || { say 'Cancelled. No changes.' 'Dibatalkan. Tiada perubahan.'; exit 1; }
+say 'DO NOT TURN OFF THE MODEM' 'JANGAN MATIKAN MODEM'
 step 1 'Preparing installer' 'Menyediakan pemasang'
 fetch(){
  download "$1" "$L/download"
@@ -267,34 +301,34 @@ step 3 'Downloading boot image' 'Memuat turun imej but'
   [ "$(hash "$1")" = "$3" ] || die readback
  }
 step 4 'Firmware verified' 'Perisian tegar disahkan'
- echo "FIRMWARE_SHA256=PASS FLASH=YES"
+say "FIRMWARE_SHA256=PASS FLASH=YES" "SHA256 sah. Pemasangan bermula."
 step 5 'Installing system' 'Memasang sistem'
  write_image "$root" "$L/root" "$rootsha"
 step 6 'Installing boot image' 'Memasang imej but'
  write_image "$boot" "$L/boot" "$bootsha"
  guard
  pair || die verification
- echo READBACK=PASS
+say "READBACK=PASS" "[LULUS] Data yang ditulis telah disahkan."
 else
- echo FLASH=NO
+say "FLASH=NO" "Imej tidak ditulis semula."
 fi
 pair || die "exact staged images required"
 step 7 'Images verified. Setting trial boot' 'Imej disahkan. Menetapkan but percubaan'
-echo "STAGED_SHA256=PASS"
+say "STAGED_SHA256=PASS" "[LULUS] Imej pada slot sasaran sah."
 printf '%s' "${next#????????????????}" | awk 'BEGIN{h="0123456789abcdef"}{for(i=1;i<=16;i+=2)printf "%c",16*(index(h,substr($0,i,1))-1)+index(h,substr($0,i+1,1))-1}' >"$L/record"
 [ "$(hexdump -v -e '1/1 "%02x"' "$L/record")" = "${next#????????????????}" ] || die encoding
 guard
 unlock /dev/mmcblk0p1
 [ "$(record)" = "$initial" ] || die changed
-dd if="$L/record" of=/dev/mmcblk0p1 bs=1 seek=2056 count=8 conv=notrunc
+dd if="$L/record" of=/dev/mmcblk0p1 bs=1 seek=2056 count=8 conv=notrunc 2>/dev/null
 sync
 restore
 [ "$(record)" = "$next" ] || die trial
-echo "Trial $t armed. Reconnect and run --resume after boot."
-echo 'Sambung semula selepas modem hidup dan jalankan --resume.'
-echo 'SSH will disconnect. / Sambungan SSH akan terputus.'
+say "Trial $t armed. Reconnect and run --resume after boot." "Slot $t sedia untuk percubaan. Sambung semula selepas modem hidup dan jalankan --resume."
+
+say 'SSH will disconnect.' 'Sambungan SSH akan terputus.'
 step 8 'Trial ready. Restarting now' 'Percubaan sedia. Memulakan semula modem'
-echo "BOOTCTRL=PASS REBOOT=YES"
+say "BOOTCTRL=PASS REBOOT=YES" "[LULUS] Rekod but sah. Modem akan dimulakan semula."
 reboot
 }
 junwrt_main "$@"

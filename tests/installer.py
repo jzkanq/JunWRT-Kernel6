@@ -32,9 +32,13 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
  misc=P('dev/mmcblk0p1')
  for a,b,root,boot,dest in [('a','b',28,39,41),('b','a',41,26,28)]:
   def run(mode,ok=True,guide=None):
-   r=subprocess.run(['sh','run']+([] if guide is not None else ['--install-first-time' if mode=='install' else '--'+mode]),input=guide if guide is not None else mode+'-'+b+'\n',text=True,capture_output=True)
+   lang="1" if a=="a" else "2"
+   r=subprocess.run(['sh','run']+([] if guide is not None else ['--install-first-time' if mode=='install' else '--'+mode]),input=lang+"\n"+(guide if guide is not None else mode+'-'+b+'\n'),text=True,capture_output=True)
    assert (r.returncode==0)==ok,(mode,r.stdout,r.stderr)
    assert P('ro').read_text().strip()=='1'
+   output=r.stdout.split('[1/2]:')[-1]+r.stderr
+   forbidden=['Semakan','LULUS','Pilih','Taip','Dibatalkan','BERHENTI','Memasang'] if lang=='1' else ['PASS','Choose','Type ','WARNING','Installing','FLASH=','REBOOT=','STOP','Verified OK']
+   assert not any(x in output for x in forbidden),output
    return r.stdout
   put('kernel','4.19.190');put('log','WARNING: example\nCall trace:\n');put('proc/self/mountinfo','0 0 0:1\n')
   put('proc/cmdline',f'bootslot={a} root=./dev/mmcblk0p{root}\n')
@@ -47,7 +51,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
    put('listing',bad);run('check',False)
   put('listing','brw-------    1 0        0         179,   1 Dec 18 00:41 node')
   put('tamper','');run('check',False);P('tamper').unlink()
-  assert 'PREFLIGHT=PASS' in run('check')
+  assert ('PREFLIGHT=PASS' if a=='a' else 'SEMAKAN LULUS') in run('check')
   run('trial',False)
   assert misc.read_bytes()==initial and not P('rebooted').exists()
   put('log','Kernel panic');run('install',False);put('log','Call trace:')
@@ -55,11 +59,11 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   put('kernel','6.12.118');run('install',False);put('kernel','4.19.190')
   saved=P(f'dev/mmcblk0p{root}').read_bytes()
   for choice in ['0','', 'no']:
-   assert 'FLASH=NO' in run('guide',guide=choice+'\n')
+   assert ('FLASH=NO' if a=='a' else 'Dibatalkan') in run('guide',guide=choice+'\n')
   run('guide',False,'1\ninstall-'+a+'\n')
   assert misc.read_bytes()==initial and not P('rebooted').exists()
-  report=run('guide',guide='1\ninstall-'+b+'\n') if a=='a' else run('install')
-  assert 'READBACK=PASS' in report and 'SEMAKAN LULUS' in report
+  report=run('guide',guide='1\ninstall-'+b+'\n')
+  assert ('READBACK=PASS' if a=='a' else 'Data yang ditulis telah disahkan') in report
   assert all(str(i)+'/8' in report for i in range(1,9))
   print(report)
   assert P('rebooted').exists();P('rebooted').unlink()
