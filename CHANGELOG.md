@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 40
+
+OTA installation runs in a separate session. The update page polls verification and installation progress. Builds 36–39 can use the repair script before upgrading.
+
 ## Changes in build 39
 
 OTA staging and installation now check directory ownership and permissions with BusyBox ls. The repair script updates known builds 36–38. Signed metadata, image checks and sysupgrade compatibility tests remain required.
