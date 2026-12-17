@@ -41,7 +41,7 @@ This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secar
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 36
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 37
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views

@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 37
+
+Restores the Carbon JunWRT Update page with progress indicators and installed version details. Restores the Carbon Tailscale page while keeping one-click sign-in and DNS preferences. Eligible slot A devices on build 36 can use JunWRT Update. Back up settings first. The stock installer supports either slot layout. Hardware acceptance is pending.
+
 ## Installer update
 
 Unified the stock installer, added a signed release manifest and bundled the ARM64 block protection helper. The firmware payloads are unchanged. Previous launchers are archived under legacy/.
