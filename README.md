@@ -41,7 +41,7 @@ This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secar
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 41
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 43
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
@@ -50,15 +50,17 @@ This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secar
 
 ## Existing Carbon modems · Modem Carbon sedia ada
 
-**Carbon builds 36–39 on slot A** — If the updater fails on download or install, run this once over SSH before checking again. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 43. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
-**Carbon binaan 36–39 pada slot A** — Jika kemas kini gagal, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
+**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 43, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
 
 ~~~sh
-( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b1f525a248a143e9aaea2c29bc26d874c554d43cfdbcd87521da2bd1a9eec00f  '"$f" | sha256sum -c - && sh "$f" )
+( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
 ~~~
 
-Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 41 even if an older package was ready.
+If the updater blocks installation, stop and contact support before rebooting. This patch does not replenish trial attempts.
+
+Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 43 even if an older package was ready.
 
 Back up settings and use **System → JunWRT Update** on eligible slot A installations. Build 38 removes the two bare Cloudflare overrides from saved DNS settings and ignores them on future dnsmasq starts. Custom upstream servers and domain-specific mappings stay in place.
 

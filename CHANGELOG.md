@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 43
+
+OTA checks run in the background. The update page shows the running build and retries interrupted status requests without repeating installation. A read-only preflight blocks uncertain recovery layouts and low trial counts. No boot counters are changed by this check.
+
 ## Changes in build 41
 
 Overview now shows a dismissible warning and a direct link to Activation & License when JunWRT reports an unactivated modem or an invalid key. The warning adapts to phone screens and both themes. Activation and license checks are unchanged.
