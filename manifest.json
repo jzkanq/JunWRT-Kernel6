@@ -5,10 +5,10 @@
   "boot_a_gz": "07f46722928ab5e131aa8291efd379ecb3b9af6d6fc517254f0d8a027b27bdac",
   "boot_b": "f7ee3cee090fd681dc2d2a49d69cdc216485cf423435a4cc6def27a4b71dd464",
   "boot_b_gz": "bf7653870665253a1781325eeb9e98c2e81664fad205a7c98b21a640d2f876c2",
-  "build": 37,
-  "root": "5f445c09438ad0d5e8176e500f377df3ffbe4e6f8fad6eaa1bde68f08336bc92",
-  "root_gz": "4460bb538e49c75de80212bf0823fae22f209568f1b801857b7befc6609d4ab3",
-  "system": "ad4f00bf48e5480ba4b155b47a06230201d9a2f2e3254e921eeaf3a4aa6a35e1",
-  "system_bytes": 37063035,
-  "tag": "r35-b37"
+  "build": 38,
+  "root": "b3a176c014dd59f1b686ee8bb52e7ea022dc539890f6be4da583da9a205b1ab5",
+  "root_gz": "96d321c3cb94db16803ae57cf42a26aa5c8f4b27d3c0897bf0a2936d25ed3a5b",
+  "system": "b8b608d89114b6f99be6c92dae98d9d873a8a7e6d8539f24d5a70ad7a5e6ee0c",
+  "system_bytes": 37063247,
+  "tag": "r35-b38"
 }

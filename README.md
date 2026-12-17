@@ -41,12 +41,20 @@ This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secar
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 37
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 38
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
 - SMS inbox, reply and forwarding. Sending and modem storage are experimental.
 - Experimental RJ11. Ringing and two-way audio remain unverified.
+
+## Existing Carbon modems · Modem Carbon sedia ada
+
+Back up settings and use **System → JunWRT Update** on eligible slot A installations. Build 38 removes the two bare Cloudflare overrides from saved DNS settings and ignores them on future dnsmasq starts. Custom upstream servers and domain-specific mappings stay in place.
+
+If GitHub resolves to 1.1.1.1 or 1.0.0.1, the modem cannot fetch OTA. Open [the offline DNS repair](tools/repair-dns.sh) on a connected device and paste the entire script into the modem's root SSH session. This also repairs saved settings on slot B. Check that the final lookup returns GitHub addresses before retrying. Slot B still requires a separate firmware upgrade path.
+
+Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/repair-dns.sh) pada peranti yang mempunyai Internet. Salin seluruh skrip ke sesi SSH root modem. Semak keputusan carian GitHub sebelum mencuba OTA semula. OTA hanya untuk slot A.
 
 ## Advanced use
 

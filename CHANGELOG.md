@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 38
+
+Repairs bare 1.1.1.1 and 1.0.0.1 address overrides in saved dnsmasq settings on upgrade. Filters these overrides at startup even after restoring old backups. Keeps scoped rules and upstream DNS choices. Includes a standalone repair for devices unable to reach the update server.
+
 ## Changes in build 37
 
 Restores the Carbon JunWRT Update page with progress indicators and installed version details. Restores the Carbon Tailscale page while keeping one-click sign-in and DNS preferences. Eligible slot A devices on build 36 can use JunWRT Update. Back up settings first. The stock installer supports either slot layout. Hardware acceptance is pending.
