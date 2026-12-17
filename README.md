@@ -2,6 +2,40 @@
 
 OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT6890).
 
+## Install from stock with PuTTY or Termius
+
+**For the AW1000 Ultra on healthy stock firmware only.** Already running JunWRT? See [upgrade options](#advanced-use).
+
+Connect your computer by Ethernet. Open an SSH session to the modem in PuTTY or Termius and sign in as `root` using your current stock password. Copy and paste one command at a time.
+
+### 1. Check compatibility
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --check
+~~~
+
+This check does not flash or reboot the modem. Look for `PREFLIGHT=PASS` and check `ACTIVE_SLOT` and `TARGET_SLOT`. **Stop if the check fails or you see an error.**
+
+### 2. Install JunWRT Carbon r3.5
+
+**Installation erases the inactive slot’s system and boot partitions.** Back up both slots, verify the vendor licence separately and [read the precautions](#compatibility-and-precautions) before continuing. The check cannot confirm licence validity or stock health.
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --install-first-time
+~~~
+
+Type the exact confirmation shown (`install-a` or `install-b`) and press Enter. Keep power connected while the installer writes and verifies the images. It sets up a three-attempt trial and reboots automatically. SSH will disconnect.
+
+### 3. Reconnect and verify
+
+On a fresh installation, sign in as `root` with password `junwrt`. **Change the password immediately** while still on an isolated LAN. Then verify the running image and bootguard.
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --resume
+~~~
+
+Verification does not commit the slot. Avoid repeated reboots.
+
 ## Firmware specifications
 
 - OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 36
@@ -11,40 +45,10 @@ OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT
 - SMS inbox, reply and forwarding. Sending and modem storage are experimental.
 - Experimental RJ11. Ringing and two-way audio remain unverified.
 
-## Check and install
-
-For a first installation from healthy stock firmware. **Read the precautions below before installing.** Connect over Ethernet and sign in as root. Download the [installer](install.sh) and check compatibility first.
-
-~~~sh
-cd /tmp && curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh -o install.sh && sh install.sh --check
-~~~
-
-On systems with Bash, the equivalent check is
-
-~~~bash
-bash install.sh --check
-~~~
-
-Look for `PREFLIGHT=PASS` and confirm the active and target slots. The check writes no partitions and never reboots. It cannot prove licence validity or stock health.
-
-**Installation erases the inactive system and boot partitions.** After confirmation it verifies both images, arms a three-attempt trial and reboots. SSH disconnects. On stock BusyBox use
-
-~~~sh
-sh install.sh --install-first-time
-~~~
-
-With Bash, use this equivalent command instead
-
-~~~bash
-bash install.sh --install-first-time
-~~~
-
-Run only one install command. Confirm the displayed target with `install-a` or `install-b`. After boot, download the same installer again if needed and run `sh install.sh --resume` to verify the active image and bootguard. This does not commit the slot. Avoid repeated reboots.
-
-### Advanced use
+## Advanced use
 
 - `--trial` verifies an already staged, exact image pair before changing bootctrl and rebooting. Use only from healthy stock. Do not repeat after a failed boot.
-- `--resume` checks the running Carbon image without writing or rebooting.
+- If you downloaded [install.sh](install.sh) locally on the modem, use `bash install.sh --check` and `bash install.sh --install-first-time` with Bash, or substitute `sh` on stock BusyBox. Use only one installation method.
 - Already running Carbon? Use **JunWRT Update** on eligible slot A installations. Slot B sysupgrade remains unsupported. [OTA and signing](docs/OTA.md) · [Changelog](CHANGELOG.md)
 
 ## Compatibility and precautions
