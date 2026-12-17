@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 44
+
+After a healthy startup, JunWRT restores the active trial slot to three attempts and verifies the record. The stock slot stays available. The installer’s read-only resume check now confirms the counter. Both slot directions were simulated. Physical bootloader fallback is unverified.
+
 ## Changes in build 43
 
 OTA checks run in the background. The update page shows the running build and retries interrupted status requests without repeating installation. A read-only preflight blocks uncertain recovery layouts and low trial counts. No boot counters are changed by this check.

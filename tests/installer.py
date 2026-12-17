@@ -80,6 +80,11 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   assert P(f'dev/mmcblk0p{root}').read_bytes()==saved
   put('proc/cmdline',f'bootslot={b} root=./dev/mmcblk0p{dest}\n')
   put('kernel','6.12.118');put('etc/telstra-image','612-39');put('tmp/bootguard.ok','')
-  run('resume');P('etc/telstra-image').unlink()
+  run('resume',False)
+  put('tmp/junwrt-tries.ok','')
+  correct=misc.read_bytes()
+  corrupt=bytearray(correct);corrupt[2057 if b=='a' else 2061]=1
+  misc.write_bytes(corrupt);run('resume',False);misc.write_bytes(correct)
+  run('resume');P('tmp/junwrt-tries.ok').unlink();P('etc/telstra-image').unlink()
   put(f'dev/mmcblk0p{dest}','stock');put(f'dev/mmcblk0p{boot}','stock')
   print(a,b,'PASS')

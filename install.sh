@@ -27,7 +27,9 @@ say(){
  if [ "$lang" = 1 ]; then echo "$1"; else echo "$2"; fi
 }
 die(){
- if [ "$lang" = 1 ]; then echo "[STOP] $*" >&2
+ if [ "$lang" = 1 ]; then
+  if [ "$*" = retries ]; then echo "[STOP] Boot retries not verified. Do not restart. Contact support." >&2
+  else echo "[STOP] $*" >&2; fi
  else
   case "$*" in
    root) reason='Log masuk sebagai root.';;
@@ -37,6 +39,7 @@ die(){
    signature|'untrusted key') reason='Tandatangan atau kunci tidak sah.';;
    download) reason='Muat turun atau semakan fail gagal.';;
    memory|space) reason='Memori atau ruang tidak mencukupi.';;
+   retries) reason='Tiga percubaan but belum disahkan. Jangan mulakan semula modem. Hubungi penjual.';;
    'wait for bootguard') reason='Tunggu sehingga proses permulaan selesai.';;
    stock|*stock*) reason='Gunakan sistem asal yang serasi.';;
    *recovery*) reason='Status pemulihan belum disahkan.';;
@@ -200,7 +203,7 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-[ "$build" -ge 36 ] || die version
+[ "$build" -ge 44 ] || die version
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
 bytes=$(field system_bytes)
@@ -220,9 +223,15 @@ if [ "$mode" = resume ]; then
  case "$s" in a) want="$boot_a";; b) want="$boot_b";; esac
  [ "$(hash "$(node "$activeboot")")" = "$want" ] || die boot
  [ "$(head -c "$bytes" "$r" | sha256sum | cut -d' ' -f1)" = "$system" ] || die rootfs
+ [ -f /tmp/junwrt-tries.ok ] || die retries
+ verified=$(record)
+ case "$s:$verified" in
+  a:00414230000000000f0300000e0[0-7]010[01]|b:00414230000000000e0[0-7]010[01]0f030000) ;;
+  *) die retries;;
+ esac
 say "FIRMWARE_SHA256=PASS FLASH=NO REBOOT=NO" "SHA256 sah. Tiada perubahan atau mula semula."
 say "[PASS] Boot verified" "[LULUS] But disahkan"
-say "Verified Carbon build $build on $s. Record $(record). No commit." "Carbon binaan $build disahkan pada slot $s. Rekod $(record). Slot belum ditetapkan secara kekal."
+say "Verified Carbon build $build on $s. Three attempts restored. Stock fallback retained." "Carbon binaan $build disahkan pada slot $s. Tiga percubaan but dipulihkan. Slot asal dikekalkan."
  exit 0
 fi
 initial=$(record)
@@ -341,7 +350,7 @@ dd if="$L/record" of=/dev/mmcblk0p1 bs=1 seek=2056 count=8 conv=notrunc 2>/dev/n
 sync
 restore
 [ "$(record)" = "$next" ] || die trial
-say "Trial $t armed. Reconnect and run --resume after boot." "Slot $t sedia untuk percubaan. Sambung semula selepas modem hidup dan jalankan --resume."
+say "Trial $t armed. Wait for a healthy boot, then run --resume before restarting." "Slot $t sedia untuk percubaan. Sambung semula selepas modem hidup dan jalankan --resume."
 
 say 'SSH will disconnect.' 'Sambungan SSH akan terputus.'
 step 8 'Trial ready. Restarting now' 'Percubaan sedia. Memulakan semula modem'
