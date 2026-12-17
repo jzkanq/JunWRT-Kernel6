@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 39
+
+OTA staging and installation now check directory ownership and permissions with BusyBox ls. The repair script updates known builds 36–38. Signed metadata, image checks and sysupgrade compatibility tests remain required.
+
 ## Changes in build 38
 
 Repairs bare 1.1.1.1 and 1.0.0.1 address overrides in saved dnsmasq settings on upgrade. Filters these overrides at startup even after restoring old backups. Keeps scoped rules and upstream DNS choices. Includes a standalone repair for devices unable to reach the update server.
