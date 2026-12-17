@@ -2,39 +2,38 @@
 
 OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT6890).
 
-## Install from stock with PuTTY or Termius
+## Install with PuTTY or Termius · Pasang melalui PuTTY atau Termius
 
-**For the AW1000 Ultra on healthy stock firmware only.** Already running JunWRT? See [upgrade options](#advanced-use).
+**Healthy stock firmware only.** Back up both slots, confirm licence validity and read [precautions](#compatibility-and-precautions). Hardware recovery is unverified. Already using JunWRT? See [upgrade options](#advanced-use).
 
-Connect your computer by Ethernet. Open an SSH session to the modem in PuTTY or Termius and sign in as `root` using your current stock password. Copy and paste one command at a time.
+**Untuk modem dengan sistem asal yang stabil sahaja.** Buat sandaran kedua-dua slot dan pastikan lesen sah. Pemulihan pada modem sebenar belum disahkan.
 
-### 1. Check compatibility
+Connect by Ethernet and log in over SSH as `root`. Paste this line and press Enter.
 
-~~~sh
-curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --check
-~~~
-
-This check does not flash or reboot the modem. Look for `PREFLIGHT=PASS` and check `ACTIVE_SLOT` and `TARGET_SLOT`. **Stop if the check fails or you see an error.**
-
-### 2. Install JunWRT Carbon r3.5
-
-**Installation erases the inactive slot’s system and boot partitions.** Back up both slots, verify the vendor licence separately and [read the precautions](#compatibility-and-precautions) before continuing. The check cannot confirm licence validity or stock health.
+Sambungkan kabel LAN dan log masuk melalui SSH sebagai `root`. Tampal arahan ini dan tekan Enter.
 
 ~~~sh
-curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --install-first-time
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh
 ~~~
 
-Type the exact confirmation shown (`install-a` or `install-b`) and press Enter. Keep power connected while the installer writes and verifies the images. It sets up a three-attempt trial and reboots automatically. SSH will disconnect.
+1. **Wait for CHECK PASSED / Tunggu SEMAKAN LULUS.** If you see STOP, send the error to your seller. Jika tertera BERHENTI, hantar mesej ralat kepada penjual.
+2. **Press 1 to continue or 0 to exit.** Tekan 1 untuk meneruskan atau 0 untuk keluar. Press Enter after your choice. Tekan Enter selepas memilih.
+3. **The target slot will be erased.** Type exactly what you see (`install-a` or `install-b`) and press Enter. Slot sasaran akan dipadam. Taip arahan yang dipaparkan dan tekan Enter.
+4. **Keep power on through all eight stages.** The modem restarts automatically and SSH disconnects. Jangan matikan modem sepanjang lapan langkah. Modem akan dimulakan semula secara automatik dan sambungan SSH akan terputus.
 
-### 3. Reconnect and verify
+### After restart · Selepas modem dimulakan semula
 
-On a fresh installation, sign in as `root` with password `junwrt`. **Change the password immediately** while still on an isolated LAN. Then verify the running image and bootguard.
+On fresh installations log in as `root` with password `junwrt`. Change it immediately on an isolated LAN.
+
+Untuk pemasangan baharu, log masuk sebagai `root` dengan kata laluan `junwrt`. Tukar kata laluan dengan segera pada rangkaian LAN yang terasing.
+
+Verify the trial boot · Semak but percubaan
 
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --resume
 ~~~
 
-Verification does not commit the slot. Avoid repeated reboots.
+This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secara kekal. Jangan mulakan semula modem berulang kali.
 
 ## Firmware specifications
 
@@ -46,6 +45,8 @@ Verification does not commit the slot. Avoid repeated reboots.
 - Experimental RJ11. Ringing and two-way audio remain unverified.
 
 ## Advanced use
+
+Use `sh install.sh --check` for a read-only check or `sh install.sh --install-first-time` to skip the menu and keep the target confirmation. A successful check cannot prove licence validity. Installation sets three trial attempts.
 
 - `--trial` verifies an already staged, exact image pair before changing bootctrl and rebooting. Use only from healthy stock. Do not repeat after a failed boot.
 - If you downloaded [install.sh](install.sh) locally on the modem, use `bash install.sh --check` and `bash install.sh --install-first-time` with Bash, or substitute `sh` on stock BusyBox. Use only one installation method.

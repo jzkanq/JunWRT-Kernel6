@@ -1,16 +1,26 @@
 #!/bin/sh
+# Parse the entire installer before running commands from a pipe.
+junwrt_main() {
 set -eu
 umask 077
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 [ "$#" -le 1 ] || exit 2
-case "${1:---check}" in
+case "${1:---guide}" in
+ --guide) mode=guide;;
  --check) mode=check;;
  --install-first-time) mode=install;;
  --trial) mode=trial;;
  --resume) mode=resume;;
  *) echo "Usage: sh install.sh [--check|--install-first-time|--trial|--resume]" >&2; exit 2;;
 esac
-die(){ echo "STOP $*" >&2; exit 1; }
+die(){ echo "[STOP / BERHENTI] $*" >&2; exit 1; }
+step(){
+ printf '\n[%-8s] %s/8  %s\n               %s\n' "$(echo '########' | cut -c1-"$1")" "$1" "$2" "$3"
+}
+echo '===================================================='
+echo '  JunWRT Carbon  |  AW1000 Ultra  |  English / BM'
+echo '===================================================='
+echo 'Checking your modem... / Sedang menyemak modem...'
 [ "$(id -u)" = 0 ] || die root
 L=/tmp/junwrt-r34.lock
 mkdir "$L" || die busy
@@ -22,6 +32,10 @@ restore(){
 }
 opened=
 cleanup(){
+ if [ "$?" != 0 ]; then
+  echo 'STOP / BERHENTI - Keep power on. Save the error and contact support.' >&2
+  echo 'Jangan matikan modem. Simpan mesej ralat dan hubungi penjual.' >&2
+ fi
  restore
  rm -f "$L"/boot "$L"/root "$L"/download "$L"/blockdev "$L"/record "$L"/log "$L"/manifest.json "$L"/manifest.sig "$L"/ota-public.pem
  rmdir "$L"
@@ -130,6 +144,7 @@ guard(){
 }
 hash(){ sha256sum "$1" | cut -d' ' -f1; }
 identity
+echo '[PASS / LULUS] Device and partitions / Modem dan partition'
 echo "ACTIVE_SLOT=$s"
 echo "TARGET_SLOT=$t"
 base=https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main
@@ -163,6 +178,7 @@ boot_b=$(digest boot_b)
 rootgz=$(digest root_gz)
 gz=$(digest "boot_${t}_gz")
 helper=$(digest blockdev)
+echo "[PASS / LULUS] Signed release / Tandatangan sah   BUILD=$build"
 echo "MANIFEST=PASS BUILD=$build"
 if [ "$mode" = resume ]; then
  [ "$(uname -r)" = 6.12.118 ] && [ "$(cat /etc/telstra-image)" = 612-39 ] || die "Carbon not running, no changes"
@@ -171,6 +187,7 @@ if [ "$mode" = resume ]; then
  [ "$(hash "$(node "$activeboot")")" = "$want" ] || die boot
  [ "$(head -c "$bytes" "$r" | sha256sum | cut -d' ' -f1)" = "$system" ] || die rootfs
  echo "FIRMWARE_SHA256=PASS FLASH=NO REBOOT=NO"
+ echo '[PASS / LULUS] Boot verified / But disahkan'
  echo "Verified Carbon build $build on $s. Record $(record). No commit."
  exit 0
 fi
@@ -181,13 +198,38 @@ set -- $plan
 boot=$(node "$3"); root=$(node "$4"); bootsha=$5; next=$6
 echo "Running $s preserved. Target $t ($boot $root). Confirm stock and per-chip licence independently."
 echo PREFLIGHT=PASS
+echo '[PASS] CHECK PASSED / SEMAKAN LULUS'
+echo "Keep slot $s | Target slot $t / Kekalkan slot $s | Sasaran slot $t"
 if [ "$mode" = check ]; then
  echo "FLASH=NO REBOOT=NO"
  exit 0
 fi
-printf 'Only with healthy stock and verified licence, type %s-%s to confirm: ' "$mode" "$t"
+if [ "$mode" = guide ]; then
+ echo 'No changes yet. / Belum ada perubahan.'
+ echo '1  Install JunWRT / Pasang JunWRT'
+ echo '0  Exit safely / Keluar dengan selamat'
+ printf 'Choose / Pilih [0]: '
+ read -r choice </dev/tty || choice=0
+ if [ "$choice" != 1 ]; then
+  echo 'Cancelled / Dibatalkan   FLASH=NO REBOOT=NO'
+  exit 0
+ fi
+ mode=install
+fi
+if [ "$mode" = install ]; then
+ echo "WARNING: Slot $t will be erased. The modem will restart."
+ echo "AMARAN: Slot $t akan dipadam. Modem akan dimulakan semula."
+else
+ echo 'Trial boot and restart / But percubaan dan mula semula'
+fi
+echo 'Continue only with healthy stock, verified licence and backups.'
+echo 'Teruskan hanya jika sistem asal stabil, lesen sah dan sandaran tersedia.'
+echo 'Press Enter to cancel. / Tekan Enter untuk batal.'
+printf 'Type / Taip %s-%s : ' "$mode" "$t"
 read -r answer </dev/tty
-[ "$answer" = "$mode-$t" ] || die cancelled
+[ "$answer" = "$mode-$t" ] || { echo 'Cancelled / Dibatalkan   FLASH=NO REBOOT=NO'; exit 1; }
+echo 'DO NOT TURN OFF THE MODEM / JANGAN MATIKAN MODEM'
+step 1 'Preparing installer' 'Menyediakan pemasang'
 fetch(){
  download "$1" "$L/download"
  [ "$(hash "$L/download")" = "$2" ] || die download
@@ -209,8 +251,10 @@ if [ "$mode" = install ] && ! pair; then
  [ "$(df -k /tmp | awk 'NR==2{print $4}')" -ge 524288 ] || die space
  [ "$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)" -ge 524288 ] || die memory
  url=https://github.com/jzkanq/JunWRT-Kernel6/releases/download/$tag
+step 2 'Downloading system' 'Memuat turun sistem'
  fetch "$url/root.gz" "$rootgz"
  gzip -dc "$L/download" >"$L/root"
+step 3 'Downloading boot image' 'Memuat turun imej but'
  fetch "$url/boot-$t.gz" "$gz"
  gzip -dc "$L/download" >"$L/boot"
  [ "$(hash "$L/root")" = "$rootsha" ] && [ "$(hash "$L/boot")" = "$bootsha" ] || die payload
@@ -222,8 +266,11 @@ if [ "$mode" = install ] && ! pair; then
   restore
   [ "$(hash "$1")" = "$3" ] || die readback
  }
+step 4 'Firmware verified' 'Perisian tegar disahkan'
  echo "FIRMWARE_SHA256=PASS FLASH=YES"
+step 5 'Installing system' 'Memasang sistem'
  write_image "$root" "$L/root" "$rootsha"
+step 6 'Installing boot image' 'Memasang imej but'
  write_image "$boot" "$L/boot" "$bootsha"
  guard
  pair || die verification
@@ -232,6 +279,7 @@ else
  echo FLASH=NO
 fi
 pair || die "exact staged images required"
+step 7 'Images verified. Setting trial boot' 'Imej disahkan. Menetapkan but percubaan'
 echo "STAGED_SHA256=PASS"
 printf '%s' "${next#????????????????}" | awk 'BEGIN{h="0123456789abcdef"}{for(i=1;i<=16;i+=2)printf "%c",16*(index(h,substr($0,i,1))-1)+index(h,substr($0,i+1,1))-1}' >"$L/record"
 [ "$(hexdump -v -e '1/1 "%02x"' "$L/record")" = "${next#????????????????}" ] || die encoding
@@ -243,5 +291,10 @@ sync
 restore
 [ "$(record)" = "$next" ] || die trial
 echo "Trial $t armed. Reconnect and run --resume after boot."
+echo 'Sambung semula selepas modem hidup dan jalankan --resume.'
+echo 'SSH will disconnect. / Sambungan SSH akan terputus.'
+step 8 'Trial ready. Restarting now' 'Percubaan sedia. Memulakan semula modem'
 echo "BOOTCTRL=PASS REBOOT=YES"
 reboot
+}
+junwrt_main "$@"
