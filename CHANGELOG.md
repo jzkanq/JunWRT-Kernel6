@@ -1,0 +1,13 @@
+# Changelog
+
+## Installer update
+
+Unified the stock installer, added a signed release manifest and bundled the ARM64 block protection helper. The firmware payloads are unchanged. Previous launchers are archived under legacy/.
+
+## Changes in build 36
+
+Modem now includes Band Lock and Modem DNS. Fresh installs use Cloudflare 1.1.1.1 and 1.0.0.1 in order without ISP resolver fallback. DNS is unencrypted. Review custom DNS, proxy and VPN settings after upgrading.
+
+Updated JunWRT branding, IMEI, APN, TTL and neighbouring cell views. Picking a neighbouring cell fills a confirmation form. SMS supports polling, compose, reply and manual forwarding. Sending and storage selection are experimental. Modem memory depends on device support. Carrier charges may apply. RJ11 remains experimental.
+
+The OTA channel uses build 36 for r3.5 because RC2 already uses 35. OTA is rootfs-only on eligible slot A systems. If you previously staged RC2, use the [RC2 launcher](https://github.com/jzkanq/JunWRT-Kernel6/blob/4ae39ea9b3076ec549a0aa48d77da8100a269124/35) for that installation's trial and resume steps.

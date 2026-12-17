@@ -1,0 +1,70 @@
+from pathlib import Path as P
+import tempfile,subprocess,os
+import sys
+repo=P(__file__).resolve().parents[1]
+src=(repo/'install.sh').read_text()
+assets=P(sys.argv[1]).resolve()
+with tempfile.TemporaryDirectory() as wd:
+ os.chdir(wd)
+ def put(f,v):
+  p=P(f);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(v)
+ s=src.replace('/dev/mmcblk0p','./dev/mmcblk0p').replace('/dev/block/','./dev/block/').replace('/sys/','./sys/').replace('/proc/','./proc/').replace('/etc/','./etc/').replace('/usr/bin/junwrt-license','./license').replace('/tmp/','./tmp/').replace(' </dev/tty','').replace('[ -b ','[ -f ').replace('export PATH=', 'export PATH=$PWD/bin:').replace('^MemAvailable:', '^MemAvailable:')
+ assert '/dev/mmcblk' not in s.replace('./dev/mmcblk','')
+ put('run',s)
+ os.environ.update(REPO=str(repo),ASSETS=str(assets))
+ put('bin/jsonfilter','''#!/usr/bin/env python3
+import json,sys
+print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
+''')
+ P('bin/jsonfilter').chmod(0o755)
+ P('tmp').mkdir()
+ for cmd,body in {'id':'echo 0','uname':'if [ "$1" = -m ]; then echo aarch64; else cat kernel; fi','ls':'test "$1" = -lnL || exit 1; cat listing','curl':'while [ "$1" != -o ]; do url=$1; shift; done; case "${url##*/}" in *.gz) dir=$ASSETS;; *) dir=$REPO;; esac; cp "$dir/${url##*/}" "$2"; if [ -f tamper ] && [ "${url##*/}" = manifest.json ]; then echo x >>"$2"; fi','blockdev':'case "$1" in --getro) cat ro;; --setro) echo 1 >ro;; --setrw) echo 0 >ro;; esac','reboot':'touch rebooted','dmesg':'cat log','sync':':','df':'printf "a\\na b c 800000\\n"','hexdump':'for arg do last=$arg; done; case "$last" in */record) od -An -tx1 "$last";; *) od -An -tx1;; esac | tr -d " \\n"'}.items():
+  put('bin/'+cmd,'#!/bin/sh\n'+body+'\n');P('bin/'+cmd).chmod(0o755)
+ for n,k,size in [(1,'misc',1024),(50,'user_data',1),(26,'boot_a',65536),(27,'rootfs_sig_a',1024),(28,'rootfs_a',524288),(39,'boot_b',65536),(40,'rootfs_sig_b',1024),(41,'rootfs_b',524288)]:
+  put(f'sys/class/block/mmcblk0p{n}/start',str(n*600000))
+  for key,val in [('dev','179:1'),('uevent','PARTNAME='+k),('size',str(size))]:put(f'sys/class/block/mmcblk0p{n}/'+key,val+'\n')
+  put(f'dev/mmcblk0p{n}','stock')
+ put('sys/class/block/mmcblk0/size','30547968')
+ put('proc/device-tree/compatible','telstra,meteor2\0')
+ put('proc/meminfo','MemAvailable: 900000 kB\n')
+ put('etc/openwrt_release',"DISTRIB_RELEASE='19.07.7'\n")
+ put('dev/block/proinfo','x');put('ro','1')
+ misc=P('dev/mmcblk0p1')
+ for a,b,root,boot,dest in [('a','b',28,39,41),('b','a',41,26,28)]:
+  def run(mode,ok=True):
+   r=subprocess.run(['sh','run','--install-first-time' if mode=='install' else '--'+mode],input=mode+'-'+b+'\n',text=True,capture_output=True)
+   assert (r.returncode==0)==ok,(mode,r.stdout,r.stderr)
+   assert P('ro').read_text().strip()=='1'
+   return r.stdout
+  put('kernel','4.19.190');put('log','WARNING: example\nCall trace:\n');put('proc/self/mountinfo','0 0 0:1\n')
+  put('proc/cmdline',f'bootslot={a} root=./dev/mmcblk0p{root}\n')
+  initial=bytes(2048)+bytes.fromhex('00414230000000000f0201000e020100')
+  misc.write_bytes(initial)
+  put('listing','brw------- 1 0 0 179, 1 date node')
+  put('sys/class/block/mmcblk0p50/start',str(dest*600000));run('install',False)
+  put('sys/class/block/mmcblk0p50/start','30000000')
+  for bad in ['','brw------- 1 0 0 179, 2 date node','brw------- 1 0 0 180, 1 date node','crw------- 1 0 0 179, 1 date node','brw------- 1 0 0 179, 1 date node\nextra']:
+   put('listing',bad);run('check',False)
+  put('listing','brw-------    1 0        0         179,   1 Dec 18 00:41 node')
+  put('tamper','');run('check',False);P('tamper').unlink()
+  assert 'PREFLIGHT=PASS' in run('check')
+  run('trial',False)
+  assert misc.read_bytes()==initial and not P('rebooted').exists()
+  put('log','Kernel panic');run('install',False);put('log','Call trace:')
+  put('proc/self/mountinfo','1 1 179:1\n');run('install',False);put('proc/self/mountinfo','1 1 0:1\n')
+  put('kernel','6.12.118');run('install',False);put('kernel','4.19.190')
+  saved=P(f'dev/mmcblk0p{root}').read_bytes()
+  assert 'READBACK=PASS' in run('install')
+  assert P('rebooted').exists();P('rebooted').unlink()
+  expected=initial[:-8]+bytes.fromhex('0e0201000f030000' if a=='a' else '0f0300000e020100')
+  assert misc.read_bytes()==expected
+  misc.write_bytes(initial)
+  assert misc.read_bytes()==initial and not P('rebooted').exists()
+  run('trial');assert P('rebooted').exists();P('rebooted').unlink()
+  assert misc.read_bytes()==initial[:-8]+bytes.fromhex('0e0201000f030000' if a=='a' else '0f0300000e020100')
+  assert P(f'dev/mmcblk0p{root}').read_bytes()==saved
+  put('proc/cmdline',f'bootslot={b} root=./dev/mmcblk0p{dest}\n')
+  put('kernel','6.12.118');put('etc/telstra-image','612-39');put('tmp/bootguard.ok','')
+  run('resume');P('etc/telstra-image').unlink()
+  put(f'dev/mmcblk0p{dest}','stock');put(f'dev/mmcblk0p{boot}','stock')
+  print(a,b,'PASS')

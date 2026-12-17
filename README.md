@@ -1,47 +1,56 @@
-# JunWRT Kernel 6 · Carbon r3.5 · build 36
+# JunWRT Carbon r3.5
 
-**Experimental SSH installer for Telstra AW1000 Ultra (meteor2).** Tested on simulated partitions only. Boot and recovery on hardware remain unverified. For first installation from healthy stock OpenWrt 19.07.7 / Linux 4.19.190 with 256 MiB system partitions only.
+OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT6890).
 
-Back up both slots. Independently verify the vendor per-chip licence before installing. Nonempty proinfo alone cannot establish validity. JunWRT activation is separate. Use stable power and wired LAN. Sign in as root with PuTTY or another SSH client.
+## Firmware specifications
 
-Fresh installs use **junwrt** for LuCI and SSH root. Change this immediately on an isolated LAN before giving anyone network access.
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 36
+- 4G LTE and 5G NR Band Lock with saved selections
+- Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
+- IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
+- SMS inbox, reply and forwarding. Sending and modem storage are experimental.
+- Experimental RJ11. Ringing and two-way audio remain unverified.
 
-Already running Carbon r3.4 or r3.5 RC2 on slot A? Use the [OTA release](https://github.com/jzkanq/JunWRT-Kernel6/releases/tag/carbon-36) if eligible. This SSH installer is for stock firmware only. If you already staged r3.4 and still need its trial command, use the [previous launcher](https://github.com/jzkanq/JunWRT-Kernel6/blob/93701dd/i).
+## Check and install
 
-## Changes in build 36
-
-Modem now includes Band Lock and Modem DNS. Fresh installs use Cloudflare 1.1.1.1 and 1.0.0.1 in order without ISP resolver fallback. DNS is unencrypted. Review custom DNS, proxy and VPN settings after upgrading.
-
-Updated JunWRT branding, IMEI, APN, TTL and neighbouring cell views. Picking a neighbouring cell fills a confirmation form. SMS supports polling, compose, reply and manual forwarding. Sending and storage selection are experimental. Modem memory depends on device support. Carrier charges may apply. RJ11 remains experimental.
-
-The OTA channel uses build 36 for r3.5 because RC2 already uses 35. OTA is rootfs-only on eligible slot A systems. If you previously staged RC2, use the [RC2 launcher](https://github.com/jzkanq/JunWRT-Kernel6/blob/4ae39ea9b3076ec549a0aa48d77da8100a269124/35) for that installation's trial and resume steps.
-
-### 1. Check and install
-
-**This immediately overwrites the inactive system and boot partitions if checks pass.** Stock A writes B. Stock B writes A. The active images and boot record stay unchanged. Do not disconnect until verification finishes.
+For a first installation from healthy stock firmware. **Read the precautions below before installing.** Connect over Ethernet and sign in as root. Download the [installer](install.sh) and check compatibility first.
 
 ~~~sh
-curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/35 | sh
+cd /tmp && curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh -o install.sh && sh install.sh --check
 ~~~
 
-For checks alone, replace the final sh with sh -s check.
+On systems with Bash, the equivalent check is
 
-### 2. Switch to the verified installation
+~~~bash
+bash install.sh --check
+~~~
 
-Only after the installer reports successful verification or Already staged, run this from stock.
+Look for `PREFLIGHT=PASS` and confirm the active and target slots. The check writes no partitions and never reboots. It cannot prove licence validity or stock health.
+
+**Installation erases the inactive system and boot partitions.** After confirmation it verifies both images, arms a three-attempt trial and reboots. SSH disconnects. On stock BusyBox use
 
 ~~~sh
-curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/35 | sh -s trial
+sh install.sh --install-first-time
 ~~~
 
-Confirm the displayed target by typing trial-a or trial-b as prompted. This changes boot priorities, sets three trial attempts and reboots. SSH will disconnect. Do not repeat after a failed boot.
+With Bash, use this equivalent command instead
 
-### 3. Verify after reconnecting
-
-~~~sh
-curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/35 | sh -s resume
+~~~bash
+bash install.sh --install-first-time
 ~~~
 
-This checks the running image and bootguard. It does not commit the slot. Avoid repeated reboots. Recovery is not guaranteed. The included sysupgrade is A-only.
+Run only one install command. Confirm the displayed target with `install-a` or `install-b`. After boot, download the same installer again if needed and run `sh install.sh --resume` to verify the active image and bootguard. This does not commit the slot. Avoid repeated reboots.
 
-The launcher trusts the public main branch and pins the downloaded installer by SHA-256. The installer verifies compressed downloads, expanded images and partition readback. It checks board, layout, boot record, active stock indicators and live crash markers. It cannot authenticate stock or rule out past crashes. A pinned WoobZ blockdev utility is downloaded if blockdev is absent.
+### Advanced use
+
+- `--trial` verifies an already staged, exact image pair before changing bootctrl and rebooting. Use only from healthy stock. Do not repeat after a failed boot.
+- `--resume` checks the running Carbon image without writing or rebooting.
+- Already running Carbon? Use **JunWRT Update** on eligible slot A installations. Slot B sysupgrade remains unsupported. [OTA and signing](docs/OTA.md) · [Changelog](CHANGELOG.md)
+
+## Compatibility and precautions
+
+- Only meteor2 on stock OpenWrt 19.07.7 and Linux 4.19.190 with 256 MiB system partitions. Stock A targets B. Stock B targets A. Back up both slots and use stable power.
+- Confirm a valid per-chip vendor licence independently. Nonempty proinfo is insufficient evidence. JunWRT activation is separate.
+- **Fresh installations use the root password `junwrt` for SSH and LuCI.** Change it immediately on an isolated LAN.
+- Both slot directions were simulated. Hardware boot and recovery remain unverified. A trial does not guarantee recovery.
+- Use a trusted copy of the installer. Its embedded key fingerprint authenticates the manifest. An attacker who can replace the initial script can also replace that fingerprint. Archived launchers use the older workflow and default to installation.
