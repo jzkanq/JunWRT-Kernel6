@@ -41,7 +41,7 @@ This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secar
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 40
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 41
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
@@ -58,7 +58,7 @@ This does not commit the slot. Avoid repeated reboots. Slot belum disahkan secar
 ( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b1f525a248a143e9aaea2c29bc26d874c554d43cfdbcd87521da2bd1a9eec00f  '"$f" | sha256sum -c - && sh "$f" )
 ~~~
 
-Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 40 even if an older package was ready.
+Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 41 even if an older package was ready.
 
 Back up settings and use **System → JunWRT Update** on eligible slot A installations. Build 38 removes the two bare Cloudflare overrides from saved DNS settings and ignores them on future dnsmasq starts. Custom upstream servers and domain-specific mappings stay in place.
 

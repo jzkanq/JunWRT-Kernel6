@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 41
+
+Overview now shows a dismissible warning and a direct link to Activation & License when JunWRT reports an unactivated modem or an invalid key. The warning adapts to phone screens and both themes. Activation and license checks are unchanged.
+
 ## Changes in build 40
 
 OTA installation runs in a separate session. The update page polls verification and installation progress. Builds 36–39 can use the repair script before upgrading.
