@@ -1,5 +1,12 @@
 # Changelog
 
+## Build 55 · JunWRT and KhairulWRT
+
+- Wait for the factory Wi-Fi address before displaying a Machine ID. The activation page retries automatically and ignores stale cached IDs.
+- Retain signed Kernel 4 keys matching verified hardware identities. Keys based on lost temporary addresses may require seller review.
+- Include the saved token in settings backups made by Build 55. Keep a private copy before upgrading from earlier versions.
+- Tested offline on both layouts. Hardware upgrade testing is pending.
+
 ## Build 54 · JunWRT and KhairulWRT
 
 - SQM starts disabled on fresh installs. HTB + fq_codel is the default queue. CAKE remains available.
