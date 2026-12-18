@@ -9,9 +9,10 @@ case "${1:---guide}" in
  --guide) mode=guide;;
  --check) mode=check;;
  --install-first-time) mode=install;;
+ --switch) mode=switch;;
  --trial) mode=trial;;
  --resume) mode=resume;;
- *) echo "Usage: sh install.sh [--check|--install-first-time|--trial|--resume]" >&2; exit 2;;
+ *) echo "Usage: sh install.sh [--check|--install-first-time|--trial|--resume|--switch]" >&2; exit 2;;
 esac
 echo 'JunWRT Carbon  |  AW1000 Ultra'
 while :; do
@@ -185,6 +186,17 @@ identity
 say "[PASS] Device and partitions" "[LULUS] Modem dan susun atur storan"
 say "ACTIVE_SLOT=$s" "Slot aktif = $s"
 say "TARGET_SLOT=$t" "Slot sasaran = $t"
+if [ "$mode" = switch ] && [ "$(uname -r)" = 6.12.118 ]; then
+ helper=/usr/sbin/junwrt-slot
+ [ -x "$helper" ] && [ "$("$helper" status)" = "$s $t" ] || die retries
+ say "Switch to stock $t and restart. Only continue with working stock, backups and stable power." "Tukar ke sistem asal $t dan mula semula. Pastikan sistem asal berfungsi, ada sandaran dan bekalan kuasa stabil."
+ say "Save this command to return. Type stock-$t to confirm or Enter to cancel." "Simpan arahan ini untuk kembali. Taip stock-$t untuk teruskan atau tekan Enter untuk batal."
+ read -r answer </dev/tty
+ [ "$answer" = "stock-$t" ] || exit 0
+ "$helper" "stock-$t" || die retries
+ say "Restarting to stock." "Memulakan semula sistem asal."
+ exit 0
+fi
 base=https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main
 download(){
  curl --proto '=https' --proto-redir '=https' -fsL --retry 3 --connect-timeout 20 --max-time 600 "$1" -o "$2" || die download
@@ -218,7 +230,7 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-[ "$build" -ge 45 ] || die version
+[ "$build" -ge 46 ] || die version
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
 bytes=$(field system_bytes)
@@ -250,6 +262,14 @@ say "Verified Carbon build $build on $s. Three attempts restored. Stock fallback
  exit 0
 fi
 initial=$(record)
+if [ "$mode" = switch ]; then
+ case "$s:$initial" in
+  a:00414230000000000e0[0-7]010[01]0d030000) switch_byte=2060;;
+  b:00414230000000000d0300000e0[0-7]010[01]) switch_byte=2056;;
+  *) die retries;;
+ esac
+ say "Return to JunWRT $t. No image will be overwritten." "Kembali ke JunWRT $t. Imej tidak akan ditulis semula."
+fi
 baseline="$initial:$(slot_plan "$s" "$r" "rootfs_$s" "boot_$t" "rootfs_$t" approved-stock 4.19.190 stock "$initial")"
 guard
 set -- $plan
@@ -321,6 +341,10 @@ unlock(){
  [ "$("$bd" --getro "$1")" = 0 ] || die readonly
 }
 pair(){
+ if [ "$mode" = switch ]; then
+  [ "$(hash "$boot")" = "$bootsha" ] && [ "$(head -c "$bytes" "$root" | sha256sum | cut -d' ' -f1)" = "$system" ]
+  return
+ fi
  [ "$(hash "$boot")" = "$bootsha" ] && [ "$(hash "$root")" = "$rootsha" ]
 }
 if [ "$mode" = install ] && ! pair; then
@@ -359,9 +383,21 @@ step 7 'Images verified. Setting trial boot' 'Imej disahkan. Menetapkan but perc
 say "STAGED_SHA256=PASS" "[LULUS] Imej pada slot sasaran sah."
 verify_record
 guard
+if [ "$mode" = switch ]; then
+ backup=$(mktemp /root/junwrt-slot.XXXXXX)
+ dd if=/dev/mmcblk0p1 of="$backup" bs=1 skip=2048 count=16 2>/dev/null
+ [ "$(hexdump -v -e '1/1 "%02x"' "$backup")" = "$initial" ] || die backup
+fi
+if [ "$mode" = switch ]; then
+ case "$s:$t:$switch_byte" in a:b:2060|b:a:2056) ;; *) die changed;; esac
+fi
 unlock /dev/mmcblk0p1
 [ "$(record)" = "$initial" ] || die changed
-dd if="$L/record" of=/dev/mmcblk0p1 bs=1 seek=2056 count=8 conv=notrunc 2>/dev/null
+if [ "$mode" = switch ]; then
+ printf '\017' | dd of=/dev/mmcblk0p1 bs=1 seek="$switch_byte" count=1 conv=notrunc 2>/dev/null
+else
+ dd if="$L/record" of=/dev/mmcblk0p1 bs=1 seek=2056 count=8 conv=notrunc 2>/dev/null
+fi
 sync
 restore
 [ "$(record)" = "$next" ] || die trial

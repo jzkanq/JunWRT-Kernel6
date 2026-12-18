@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory() as wd:
  os.chdir(wd)
  def put(f,v):
   p=P(f);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(v)
- s=src.replace('/dev/mmcblk0p','./dev/mmcblk0p').replace('/dev/block/','./dev/block/').replace('/sys/','./sys/').replace('/proc/','./proc/').replace('/etc/','./etc/').replace('/usr/bin/junwrt-license','./license').replace('/tmp/','./tmp/').replace(' </dev/tty','').replace('[ -b ','[ -f ').replace('export PATH=', 'export PATH=$PWD/bin:').replace('^MemAvailable:', '^MemAvailable:')
+ s=src.replace('/root/junwrt-slot','./backup').replace('/dev/mmcblk0p','./dev/mmcblk0p').replace('/dev/block/','./dev/block/').replace('/sys/','./sys/').replace('/proc/','./proc/').replace('/etc/','./etc/').replace('/usr/bin/junwrt-license','./license').replace('/tmp/','./tmp/').replace(' </dev/tty','').replace('[ -b ','[ -f ').replace('export PATH=', 'export PATH=$PWD/bin:').replace('^MemAvailable:', '^MemAvailable:')
  assert '/dev/mmcblk' not in s.replace('./dev/mmcblk','')
  put('run',s)
  os.environ.update(REPO=str(repo),ASSETS=str(assets))
@@ -18,7 +18,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
 ''')
  P('bin/jsonfilter').chmod(0o755)
  P('tmp').mkdir()
- for cmd,body in {'id':'echo 0','uname':'if [ "$1" = -m ]; then echo aarch64; else cat kernel; fi','ls':'test "$1" = -lnL || exit 1; cat listing','curl':'while [ "$1" != -o ]; do url=$1; shift; done; case "${url##*/}" in *.gz) dir=$ASSETS;; *) dir=$REPO;; esac; cp "$dir/${url##*/}" "$2"; if [ -f tamper ] && [ "${url##*/}" = manifest.json ]; then echo x >>"$2"; fi','blockdev':'case "$1" in --getro) cat ro;; --setro) echo 1 >ro;; --setrw) echo 0 >ro;; esac','reboot':'touch rebooted','dmesg':'cat log','sync':':','df':'printf "a\\na b c 800000\\n"','hexdump':'for arg do last=$arg; done; case "$last" in */record) od -An -tx1 "$last";; *) od -An -tx1;; esac | tr -d " \\n"'}.items():
+ for cmd,body in {'id':'echo 0','uname':'if [ "$1" = -m ]; then echo aarch64; else cat kernel; fi','ls':'test "$1" = -lnL || exit 1; cat listing','curl':'while [ "$1" != -o ]; do url=$1; shift; done; case "${url##*/}" in *.gz) dir=$ASSETS;; *) dir=$REPO;; esac; cp "$dir/${url##*/}" "$2"; if [ -f tamper ] && [ "${url##*/}" = manifest.json ]; then echo x >>"$2"; fi','blockdev':'case "$1" in --getro) cat ro;; --setro) echo 1 >ro;; --setrw) echo 0 >ro;; esac','reboot':'touch rebooted','dmesg':'cat log','sync':':','df':'printf "a\\na b c 800000\\n"','hexdump':'for arg do last=$arg; done; case "$last" in */record|./backup.*) od -An -tx1 "$last";; *) od -An -tx1;; esac | tr -d " \\n"'}.items():
   put('bin/'+cmd,'#!/bin/sh\n'+body+'\n');P('bin/'+cmd).chmod(0o755)
  for n,k,size in [(1,'misc',1024),(50,'user_data',1),(26,'boot_a',65536),(27,'rootfs_sig_a',1024),(28,'rootfs_a',524288),(39,'boot_b',65536),(40,'rootfs_sig_b',1024),(41,'rootfs_b',524288)]:
   put(f'sys/class/block/mmcblk0p{n}/start',str({1: 64, 26: 552000, 27: 617536, 28: 618560, 39: 1345600, 40: 1411136, 41: 1412160}.get(n,n*600000)))
@@ -72,6 +72,22 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   misc.write_bytes(initial)
   assert misc.read_bytes()==initial and not P('rebooted').exists()
   # Recover from a fully staged pair without downloading or rewriting images.
+  before=[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]
+  run('switch',False)
+  parked=bytearray(expected);off=2056 if b=='a' else 2060;parked[off]=13
+  exhausted=parked.copy();exhausted[off+1]=0;misc.write_bytes(exhausted)
+  run('switch',False);assert misc.read_bytes()==exhausted
+  misc.write_bytes(parked)
+  with P(f'dev/mmcblk0p{dest}').open('r+b') as im:
+   old=im.read(1);im.seek(0);im.write(bytes([old[0]^1]));im.flush()
+   run('switch',False);assert misc.read_bytes()==parked
+   im.seek(0);im.write(old);im.seek(-1,2);last=im.read(1);im.seek(-1,2);im.write(bytes([last[0]^1]))
+  run('switch');assert misc.read_bytes()==expected
+  assert any(x.read_bytes()==parked[2048:] for x in P('.').glob('backup.*'))
+  P('rebooted').unlink()
+  with P(f'dev/mmcblk0p{dest}').open('r+b') as im:
+   im.seek(-1,2);im.write(last)
+  misc.write_bytes(initial)
   before=[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]
   run('trial')
   assert before==[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]

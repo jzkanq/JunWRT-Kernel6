@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 46
+
+Optional System > Boot Slot Manager and SSH --switch for healthy JunWRT and confirmed stock. Preserves trial renewal. Simulated only. Stock return requires matching signed images and intact slot metadata.
+
 ## Changes in build 45
 
 Starts the stock 2.5G WAN service when the MDIO device is available. Checks partition offsets and retries HTTPS for up to 60 seconds during resume. Retains the TCP fix and three-attempt renewal. The MDIO interface is unconfirmed on 6.12. Cold-start WAN and physical fallback still need hardware testing. OTA remains slot A only.
