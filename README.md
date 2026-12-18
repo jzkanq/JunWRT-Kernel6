@@ -4,8 +4,8 @@ OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT
 
 | Edition | Build | Login and Overview |
 | --- | --- | --- |
-| JunWRT | 49 | JunWRT mark and wordmark on login, original device name on Overview |
-| KhairulWRT | 51 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
+| JunWRT | 52 | JunWRT mark and wordmark on login, original device name on Overview |
+| KhairulWRT | 53 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
 
 ## Install with PuTTY or Termius · Pasang melalui PuTTY atau Termius
 
@@ -89,6 +89,12 @@ For KhairulWRT, put `-kseller` before `--resume`, `--check` or `--switch`. Untuk
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- -kseller --resume
 ~~~
 
+## Activation · Pengaktifan
+
+On the same modem, try your previous key under **System → Activation & License** once startup finishes. If the Machine ID changed and the key is rejected, ask your seller to verify your purchase and reissue the key. Never post your key publicly.
+
+Pada modem yang sama, cuba kunci lama di **System → Activation & License** selepas modem siap dimulakan. Jika Machine ID berubah dan kunci ditolak, minta penjual semak pembelian dan keluarkan kunci gantian. Jangan kongsi kunci secara terbuka.
+
 ## Firmware specifications
 
 - OpenWrt 25.12.6 · Linux 6.12.118 · ARM64
@@ -100,9 +106,9 @@ curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.
 
 ## Existing Carbon modems · Modem Carbon sedia ada
 
-**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 49. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 52. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
-**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 49, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
+**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 52, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
 
 ~~~sh
 ( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
@@ -120,7 +126,7 @@ Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/re
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49 or KhairulWRT build 50 or 51, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49 or 52, or KhairulWRT build 50, 51 or 53, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
 
 **JunWRT**
 

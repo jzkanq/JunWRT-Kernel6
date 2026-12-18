@@ -1,5 +1,9 @@
 # Changelog
 
+## JunWRT 52 and KhairulWRT 53
+
+Activation waits for verified factory data and ignores temporary interface addresses. Matching signed Kernel 4 keys remain usable on the same device. Old keys tied to lost random addresses may need reissue. Signature and expiry checks still apply. Tested offline.
+
 ## KhairulWRT build 51
 
 Fresh installations use `KhairulWRT 2.4G` and `KhairulWRT 5G`. Saved Wi-Fi names and passwords are preserved on upgrade. Standard JunWRT remains on build 49.
