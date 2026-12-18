@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as wd:
  # Some BusyBox builds prefer internal applets over PATH, including reboot.
  mocks='id uname ls curl blockdev reboot dmesg sync df hexdump'.split()
  s=''.join(f'{cmd}() {{ "$PWD/bin/{cmd}" "$@"; }}\n' for cmd in mocks)+s
+ seller=os.environ.get('KSELLER')=='1'
+ if seller:s=s.replace('junwrt_main "$@"','junwrt_main -kseller "$@"')
  put('run',s)
  os.environ.update(REPO=str(repo),ASSETS=str(assets))
  put('bin/jsonfilter','''#!/usr/bin/env python3
@@ -22,7 +24,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
 ''')
  P('bin/jsonfilter').chmod(0o755)
  P('tmp').mkdir()
- for cmd,body in {'id':'echo 0','uname':'if [ "$1" = -m ]; then echo aarch64; else cat kernel; fi','ls':'if [ "$1" = -nd ]; then /bin/ls -nd "$2"; exit; fi; test "$1" = -lnL || exit 1; cat listing','curl':'while [ "$1" != -o ]; do url=$1; shift; done; case "${url##*/}" in *.gz) dir=$ASSETS;; *) dir=$REPO;; esac; cp "$dir/${url##*/}" "$2"; if [ -f tamper ] && [ "${url##*/}" = manifest.json ]; then echo x >>"$2"; fi','blockdev':'case "$1" in --getro) cat ro;; --setro) echo 1 >ro;; --setrw) echo 0 >ro;; esac','reboot':'touch rebooted','dmesg':'cat log','sync':':','df':'printf "a\\na b c 800000\\n"','hexdump':'for arg do last=$arg; done; case "$last" in */record|./backup.*) od -An -tx1 "$last";; *) od -An -tx1;; esac | tr -d " \\n"'}.items():
+ for cmd,body in {'id':'echo 0','uname':'if [ "$1" = -m ]; then echo aarch64; else cat kernel; fi','ls':'if [ "$1" = -nd ]; then /bin/ls -nd "$2"; exit; fi; test "$1" = -lnL || exit 1; cat listing','curl':'while [ "$1" != -o ]; do url=$1; shift; done; case "${url##*/}" in *.gz) dir=$ASSETS;; *) dir=$REPO;; esac; name=${url##*/}; if [ -f wrong ]; then case "$name" in kseller-manifest.*) name=${name#kseller-};; manifest.*) name=kseller-$name;; esac; fi; cp "$dir/$name" "$2"; if [ -f tamper ] && [ "${name#kseller-}" = manifest.json ]; then echo x >>"$2"; fi','blockdev':'case "$1" in --getro) cat ro;; --setro) echo 1 >ro;; --setrw) echo 0 >ro;; esac','reboot':'touch rebooted','dmesg':'cat log','sync':':','df':'printf "a\\na b c 800000\\n"','hexdump':'for arg do last=$arg; done; case "$last" in */record|./backup.*) od -An -tx1 "$last";; *) od -An -tx1;; esac | tr -d " \\n"'}.items():
   put('bin/'+cmd,'#!/bin/sh\n'+body+'\n');P('bin/'+cmd).chmod(0o755)
  for n,k,size in [(1,'misc',1024),(50,'user_data',1),(26,'boot_a',65536),(27,'rootfs_sig_a',1024),(28,'rootfs_a',524288),(39,'boot_b',65536),(40,'rootfs_sig_b',1024),(41,'rootfs_b',524288)]:
   put(f'sys/class/block/mmcblk0p{n}/start',str({1: 64, 26: 552000, 27: 617536, 28: 618560, 39: 1345600, 40: 1411136, 41: 1412160}.get(n,n*600000)))
@@ -54,6 +56,8 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   for bad in ['','brw------- 1 0 0 179, 2 date node','brw------- 1 0 0 180, 1 date node','crw------- 1 0 0 179, 1 date node','brw------- 1 0 0 179, 1 date node\nextra']:
    put('listing',bad);run('check',False)
   put('listing','brw-------    1 0        0         179,   1 Dec 18 00:41 node')
+  put('wrong','');run('check',False);P('wrong').unlink()
+  assert ('KhairulWRT' if seller else 'JunWRT Carbon') in run('check')
   put('tamper','');run('check',False);P('tamper').unlink()
   assert ('PREFLIGHT=PASS' if a=='a' else 'SEMAKAN LULUS') in run('check')
   run('trial',False)

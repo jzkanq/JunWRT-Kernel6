@@ -4,6 +4,15 @@ junwrt_main() {
 set -eu
 umask 077
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+# Accept the explicit "install -kseller" spelling as well as the short flag.
+if [ "$#" -eq 2 ] && [ "$1" = install ] && [ "$2" = -kseller ]; then shift; fi
+edition=JunWRT
+prefix=
+if [ "${1:-}" = -kseller ]; then
+ edition=KhairulWRT
+ prefix=kseller-
+ shift
+fi
 [ "$#" -le 1 ] || exit 2
 case "${1:---guide}" in
  --guide) mode=guide;;
@@ -12,9 +21,9 @@ case "${1:---guide}" in
  --switch) mode=switch;;
  --trial) mode=trial;;
  --resume) mode=resume;;
- *) echo "Usage: sh install.sh [--check|--install-first-time|--trial|--resume|--switch]" >&2; exit 2;;
+ *) echo "Usage: sh install.sh [-kseller] [--check|--install-first-time|--trial|--resume|--switch]" >&2; exit 2;;
 esac
-echo 'JunWRT Carbon  |  AW1000 Ultra'
+echo "$edition Carbon  |  AW1000 Ultra"
 while :; do
  printf '\n1  English\n2  Bahasa Melayu\n\nChoose language / Pilih bahasa [1/2]: '
  read -r lang </dev/tty || exit 1
@@ -217,7 +226,7 @@ if [ "$mode" = resume ]; then
 say "Checking internet connectivity for up to 60 seconds..." "Menyemak sambungan Internet sehingga 60 saat..."
  online=0
  for i in 1 2 3 4 5 6 7 8 9 10; do
-  if curl -fsS --max-time 5 "$base/manifest.json" -o "$L/manifest.json"; then online=1; break; fi
+  if curl -fsS --max-time 5 "$base/${prefix}manifest.json" -o "$L/manifest.json"; then online=1; break; fi
   sleep 1
  done
  if [ "$online" = 1 ]; then say "Internet check passed" "Semakan Internet berjaya"
@@ -230,7 +239,8 @@ fi
 load_release(){
 # Only the public key fingerprint is pinned here.
 for f in ota-public.pem manifest.json manifest.sig; do
- download "$base/$f" "$L/$f"
+ case "$f" in ota-public.pem) remote=$f;; *) remote=$prefix$f;; esac
+ download "$base/$remote" "$L/$f"
 done
 [ "$(hash "$L/ota-public.pem")" = "3012acfd52dbc71fd5daae3cb0a3b521366156269953dc3b3e8e80ff23b34cfe" ] || die "untrusted key"
 openssl dgst -sha256 -verify "$L/ota-public.pem" -signature "$L/manifest.sig" "$L/manifest.json" >/dev/null 2>&1 || die signature
@@ -243,15 +253,21 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$1" = parked47 ]; then
+if [ "$1" = parked48 ]; then
+ [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 48 ] || die version
+elif [ "$1" = parked47 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 47 ] || die version
 elif [ "$attempts" = 03 ]; then
  [ "$build" = 46 ] || die version
+elif [ "$prefix" = kseller- ]; then
+ [ "$build" -ge 50 ] || die version
 else
- [ "$build" -ge 48 ] || die version
+ [ "$build" -ge 49 ] || die version
 fi
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
+# The signed tag binds each manifest to exactly one edition.
+[ "$tag" = "r35-${prefix}b$build" ] || die tag
 bytes=$(field system_bytes)
 [ "$bytes" -gt 0 ] && [ "$bytes" -lt 268435456 ] || die size
 system=$(digest system)
@@ -263,17 +279,21 @@ gz=$(digest "boot_${t}_gz")
 helper=$(digest blockdev)
 }
 load_release current
-# A parked build 47 has the same five-attempt record as 48. Select its
+# Older parked images can share the same five-attempt record. Select the
 # signed manifest only for stock return. The full pair is rechecked below.
-if [ "$mode" = switch ] && [ "$attempts" = 05 ]; then
+if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/6ab54e9b0d087b29a83a432c9a3ae2eda72a3986
+  load_release parked48
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/e88ac4ae3fb6c6f076a766b444aa15fccb7a6bf4
   load_release parked47
  fi
 fi
 say "[PASS] Signed release" "[LULUS] Tandatangan sah"
-say "MANIFEST=PASS BUILD=$build" "Versi binaan = $build"
+say "MANIFEST=PASS BUILD=$build ($edition)" "Versi binaan = $build ($edition)"
 if [ "$mode" = resume ]; then
  [ "$(uname -r)" = 6.12.118 ] && [ "$(cat /etc/telstra-image)" = 612-39 ] || die "Carbon not running, no changes"
  [ -f /tmp/bootguard.ok ] || die "wait for bootguard"

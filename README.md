@@ -2,6 +2,11 @@
 
 OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT6890).
 
+| Edition | Build | Login and Overview |
+| --- | --- | --- |
+| JunWRT | 49 | JunWRT mark and wordmark on login, original device name on Overview |
+| KhairulWRT | 50 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
+
 ## Install with PuTTY or Termius · Pasang melalui PuTTY atau Termius
 
 **Healthy stock firmware only.** Back up both slots, confirm licence validity and read [precautions](#compatibility-and-precautions). Hardware recovery is unverified. Already using JunWRT? See [upgrade options](#advanced-use).
@@ -15,6 +20,20 @@ Sambung melalui kabel LAN atau Wi-Fi modem. Kabel LAN disyorkan. Log masuk melal
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh
 ~~~
+
+### KhairulWRT edition · Edisi KhairulWRT
+
+Use this command **instead of the one above** for KhairulWRT. Check the name before confirming. Both installers erase the target slot. The reseller edition has a separate signed update feed.
+
+Untuk KhairulWRT, gunakan arahan ini **sahaja**. Semak nama sebelum mengesahkan. Kedua-dua pemasang memadam slot sasaran. Edisi KhairulWRT mempunyai saluran kemas kini tersendiri.
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- -kseller
+~~~
+
+The longer form `sh -s -- install -kseller` also opens the guided reseller installer.
+
+### Both editions · Kedua-dua edisi
 
 Choose **1 for English** or **2 for Bahasa Melayu**, then press Enter. The remaining steps appear in your chosen language.
 
@@ -48,17 +67,27 @@ Untuk pemasangan baharu, log masuk sebagai `root` dengan kata laluan `junwrt`. T
 
 Verify the trial boot · Semak but percubaan
 
+Wait for at least 90 seconds of healthy network and SSH service before checking. Each edition renews the active JunWRT slot’s five attempts after every healthy start. The bootloader is expected to choose stock on the next start after five counted unsuccessful attempts. Some abnormal restarts skip counting. Physical fallback remains unverified. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
+
+Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Kedua-dua edisi memulihkan lima percubaan selepas setiap but yang sihat. Jika pengesahan gagal, jangan mulakan semula modem. Hubungi penjual.
+
+**JunWRT**
+
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --resume
 ~~~
 
-Wait for at least 90 seconds of healthy network and SSH service before checking. Build 48 renews the active JunWRT slot’s five attempts after every healthy start. The bootloader is expected to choose stock on the next start after five counted unsuccessful attempts. Some abnormal restarts skip counting. Physical fallback remains unverified. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
+**KhairulWRT**
 
-Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 48 memulihkan lima percubaan selepas setiap but yang sihat. Jika pengesahan gagal, jangan mulakan semula modem. Hubungi penjual.
+For KhairulWRT, put `-kseller` before `--resume`, `--check` or `--switch`. Untuk KhairulWRT, letakkan `-kseller` sebelum pilihan tersebut.
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- -kseller --resume
+~~~
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 48
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
@@ -67,17 +96,17 @@ Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 48 me
 
 ## Existing Carbon modems · Modem Carbon sedia ada
 
-**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 48. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 49. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
-**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 48, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
+**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 49, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
 
 ~~~sh
 ( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
 ~~~
 
-If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Build 48 fixes false crash detection during renewal. If an older build cannot verify its remaining attempts, keep power on and contact support. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
+If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Build 49 includes the corrected crash check from build 48. If an older build cannot verify its remaining attempts, keep power on and contact support. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
 
-Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 48 even if an older package was ready.
+Press Ctrl+F5 on JunWRT Update. Check for updates again and download the latest build for your edition even if an older package was ready.
 
 Back up settings and use **System → JunWRT Update** on eligible slot A installations. Build 38 removes the two bare Cloudflare overrides from saved DNS settings and ignores them on future dnsmasq starts. Custom upstream servers and domain-specific mappings stay in place.
 
@@ -87,10 +116,18 @@ Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/re
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 48, confirmed working stock, valid licence, stable power and backups. Save this command before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49 or KhairulWRT build 50, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+
+**JunWRT**
 
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --switch
+~~~
+
+**KhairulWRT**
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- -kseller --switch
 ~~~
 
 Confirm the displayed destination to restart. The manager backs up the 16-byte record under /root/junwrt-slot.* and changes only the JunWRT priority. Return requires the parked record and matching signed release. If stock changes the record or the published image differs, stop and contact support. Never use first-time install to switch. Physical fallback and round trips are unverified.

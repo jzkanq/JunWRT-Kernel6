@@ -1,5 +1,13 @@
 # Changelog
 
+## KhairulWRT build 50
+
+The reseller installer selects build 50. Its Overview shows KhairulWRT and a small Made by JunWRT credit beside the shield. The modem illustration also appears on narrow screens. The network hostname is unchanged. Standard JunWRT stays on build 49.
+
+## Changes in build 49
+
+JunWRT login now uses the matching light or dark brand mark and wordmark. The optional KhairulWRT edition uses its own shield, dashboard artwork and Made by JunWRT credit. Each edition has a separate signed installer manifest and OTA feed. Use the same edition when resuming or returning from stock.
+
 ## Changes in build 48
 
 Normal ramoops startup messages no longer block healthy boot renewal or Boot Slot Manager. Kernel faults still block both operations. The installer retains background installation and verifies parked build 47 images against their original signed manifest. OTA remains limited to eligible slot A installations. Both layouts were tested offline. Physical fallback remains unverified.

@@ -9,7 +9,9 @@ p.add_argument('--generate',action='store_true')
 p.add_argument('--assets',type=Path)
 p.add_argument('--tag')
 p.add_argument('--build',type=int)
+p.add_argument('--kseller',action='store_true')
 a=p.parse_args()
+prefix='kseller-' if a.kseller else ''
 if a.key.resolve().is_relative_to(Path.cwd().resolve()):
     p.error('Store the private key outside this checkout')
 pub=Path('ota-public.pem')
@@ -24,6 +26,7 @@ if a.generate:
 key=ser.load_pem_private_key(a.key.read_bytes(),password=None)
 if not a.assets or not a.tag or not re.fullmatch('[a-zA-Z0-9_-]+',a.tag) or not a.build or a.build<36:
     p.error('Provide --assets, --tag and --build')
+if a.tag!=f'r35-{prefix}b{a.build}': p.error('Tag must match edition and build')
 def sha(b): return hashlib.sha256(b).hexdigest()
 if sha(pub.read_bytes()) not in Path('install.sh').read_text(): p.error('Installer trust anchor mismatch')
 m=dict(board='telstra,meteor2',build=a.build,tag=a.tag,blockdev=sha(Path('bin/blockdev-arm64').read_bytes()))
@@ -41,5 +44,5 @@ for name,size in [('root',268435456),('boot-a',33554432),('boot-b',33554432)]:
 payload=(json.dumps(m,indent=2,sort_keys=True)+'\n').encode()
 sig=key.sign(payload,padding.PKCS1v15(),hashes.SHA256())
 ser.load_pem_public_key(pub.read_bytes()).verify(sig,payload,padding.PKCS1v15(),hashes.SHA256())
-Path('manifest.json').write_bytes(payload)
-Path('manifest.sig').write_bytes(sig)
+Path(prefix+'manifest.json').write_bytes(payload)
+Path(prefix+'manifest.sig').write_bytes(sig)
