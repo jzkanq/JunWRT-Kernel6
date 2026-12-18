@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 48
+
+Normal ramoops startup messages no longer block healthy boot renewal or Boot Slot Manager. Kernel faults still block both operations. The installer retains background installation and verifies parked build 47 images against their original signed manifest. OTA remains limited to eligible slot A installations. Both layouts were tested offline. Physical fallback remains unverified.
+
 ## Installer update for build 47
 
 After first-time installation is confirmed, a background worker handles downloads, verification, writes and restart. Wait for the background start message before closing SSH. Read progress with `cat /tmp/junwrt-install/progress` before reboot. Disconnects and duplicate starts passed offline simulations on both layouts. Physical Wi-Fi testing is pending. The installer now distinguishes normal ramoops messages from kernel Oops faults. Firmware and OTA images are unchanged.

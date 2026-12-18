@@ -227,6 +227,7 @@ say "Checking internet connectivity for up to 60 seconds..." "Menyemak sambungan
   die download
  fi
 fi
+load_release(){
 # Only the public key fingerprint is pinned here.
 for f in ota-public.pem manifest.json manifest.sig; do
  download "$base/$f" "$L/$f"
@@ -242,10 +243,12 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$attempts" = 03 ]; then
+if [ "$1" = parked47 ]; then
+ [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 47 ] || die version
+elif [ "$attempts" = 03 ]; then
  [ "$build" = 46 ] || die version
 else
- [ "$build" -ge 47 ] || die version
+ [ "$build" -ge 48 ] || die version
 fi
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
@@ -258,6 +261,17 @@ boot_b=$(digest boot_b)
 rootgz=$(digest root_gz)
 gz=$(digest "boot_${t}_gz")
 helper=$(digest blockdev)
+}
+load_release current
+# A parked build 47 has the same five-attempt record as 48. Select its
+# signed manifest only for stock return. The full pair is rechecked below.
+if [ "$mode" = switch ] && [ "$attempts" = 05 ]; then
+ case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/e88ac4ae3fb6c6f076a766b444aa15fccb7a6bf4
+  load_release parked47
+ fi
+fi
 say "[PASS] Signed release" "[LULUS] Tandatangan sah"
 say "MANIFEST=PASS BUILD=$build" "Versi binaan = $build"
 if [ "$mode" = resume ]; then
