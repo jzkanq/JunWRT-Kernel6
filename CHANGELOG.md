@@ -1,5 +1,9 @@
 # Changelog
 
+## Installer update for build 47
+
+After first-time installation is confirmed, a background worker handles downloads, verification, writes and restart. Wait for the background start message before closing SSH. Read progress with `cat /tmp/junwrt-install/progress` before reboot. Disconnects and duplicate starts passed offline simulations on both layouts. Physical Wi-Fi testing is pending. The installer now distinguishes normal ramoops messages from kernel Oops faults. Firmware and OTA images are unchanged.
+
 ## Changes in build 47
 
 Five trial attempts on either layout. Renewal requires 90 seconds of continuous health and preserves the confirmed stock record. The Linux rescue threshold also moves to five. Stock return supports matching parked build 46 images. OTA remains limited to eligible slot A installations. Some restart paths skip counting. Hardware fallback still needs testing.

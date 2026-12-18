@@ -61,7 +61,10 @@ echo '===================================================='
 say 'Checking your modem...' 'Sedang menyemak modem...'
 [ "$(id -u)" = 0 ] || die root
 L=/tmp/junwrt-r34.lock
-mkdir "$L" || die busy
+if ! mkdir "$L" 2>/dev/null; then
+ say 'Installer busy. Check progress with cat /tmp/junwrt-install/progress' 'Pemasang sedang berjalan. Semak kemajuan dengan cat /tmp/junwrt-install/progress'
+ die busy
+fi
 restore(){
  if [ -n "$opened" ]; then
    "$bd" --setro "$opened" && [ "$("$bd" --getro "$opened")" = 1 ] || die "restore read-only failed $opened"
@@ -157,7 +160,7 @@ identity(){
  attr 50 uevent | grep -qx PARTNAME=user_data || die userdata
  dmesg >"$L/log" || die dmesg
  [ -s "$L/log" ] || die empty-dmesg
- grep -Eiq 'Kernel panic|Fatal exception|Internal error:|Oops:|(^|[[:space:]])BUG:|watchdog:.*hard LOCKUP' "$L/log" && die crash || [ "$?" = 1 ] || die grep
+ grep -Eiq 'Kernel panic|Fatal exception|Internal error:|(^|[^[:alnum:]_])Oops:|(^|[[:space:]])BUG:|watchdog:.*hard LOCKUP' "$L/log" && die crash || [ "$?" = 1 ] || die grep
 }
 guard(){
  identity
@@ -319,6 +322,7 @@ say 'Press Enter to cancel.' 'Tekan Enter untuk batal.'
 printf '%s %s-%s : ' "$(say Type Taip)" "$mode" "$t"
 read -r answer </dev/tty
 [ "$answer" = "$mode-$t" ] || { say 'Cancelled. No changes.' 'Dibatalkan. Tiada perubahan.'; exit 1; }
+install_confirmed(){
 say 'DO NOT TURN OFF THE MODEM' 'JANGAN MATIKAN MODEM'
 step 1 'Preparing installer' 'Menyediakan pemasang'
 # BusyBox awk %c drops NUL bytes. Only octal text enters shell variables.
@@ -420,5 +424,51 @@ say 'SSH will disconnect.' 'Sambungan SSH akan terputus.'
 step 8 'Trial ready. Restarting now' 'Percubaan sedia. Memulakan semula modem'
 say "BOOTCTRL=PASS REBOOT=YES" "[LULUS] Rekod but sah. Modem akan dimulakan semula."
 reboot
+}
+
+# Advanced slot commands keep their original foreground behavior.
+if [ "$mode" != install ]; then
+ install_confirmed
+ return
+fi
+
+# Keep a private log across SSH sessions, including a failed job's final message.
+state=/tmp/junwrt-install
+if ! mkdir "$state" 2>/dev/null; then
+ [ -d "$state" ] && [ ! -L "$state" ] &&
+ [ "$(ls -nd "$state" | awk '{print $1,$3}')" = 'drwx------ 0' ] || die permissions
+fi
+progress=$state/progress
+[ ! -L "$progress" ] || die permissions
+: >"$progress"
+# Ignore hangup BEFORE forking. Only the worker owns cleanup from here on.
+# Do not put the worker in a pipeline or a conditional (preserve set -e).
+trap '' HUP INT
+trap - EXIT
+(
+ trap cleanup EXIT
+ trap '' HUP INT
+ trap 'exit 1' TERM
+ guard
+ say 'BACKGROUND STARTED. You can close SSH. Keep power and modem internet on.' 'PEMASANGAN LATAR BERMULA. SSH boleh ditutup. Pastikan kuasa dan Internet modem kekal aktif.'
+ say 'Check progress with cat /tmp/junwrt-install/progress' 'Semak kemajuan dengan cat /tmp/junwrt-install/progress'
+ install_confirmed
+) </dev/null >>"$progress" 2>&1 &
+worker=$!
+# This terminal only observes. Closing it must never release the worker's lock.
+trap 'exit 0' HUP INT TERM
+display(){
+ while IFS= read -r line; do printf '%s\n' "$line"; done
+}
+{
+ while kill -0 "$worker" 2>/dev/null; do
+  display
+  sleep 1
+ done
+ rc=0
+ wait "$worker" || rc=$?
+ display
+} <"$progress"
+exit "$rc"
 }
 junwrt_main "$@"

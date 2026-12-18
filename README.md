@@ -8,9 +8,9 @@ OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT
 
 **Untuk modem dengan sistem asal yang stabil sahaja.** Buat sandaran kedua-dua slot dan pastikan lesen sah. Pemulihan pada modem sebenar belum disahkan.
 
-Connect by Ethernet and log in over SSH as `root`. Paste this line and press Enter.
+Connect to the modem by Ethernet or Wi-Fi. Log in over SSH as `root`, paste this line and press Enter. Ethernet is recommended.
 
-Sambungkan kabel LAN dan log masuk melalui SSH sebagai `root`. Tampal arahan ini dan tekan Enter.
+Sambung melalui kabel LAN atau Wi-Fi modem. Kabel LAN disyorkan. Log masuk melalui SSH sebagai `root`. Tampal arahan ini dan tekan Enter.
 
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh
@@ -23,7 +23,22 @@ Pilih **1 untuk bahasa Inggeris** atau **2 untuk Bahasa Melayu**, kemudian tekan
 1. **Wait for CHECK PASSED / Tunggu SEMAKAN LULUS.** If you see STOP, send the error to your seller. Jika tertera BERHENTI, hantar mesej ralat kepada penjual.
 2. **Press 1 to continue or 0 to exit.** Tekan 1 untuk meneruskan atau 0 untuk keluar. Press Enter after your choice. Tekan Enter selepas memilih.
 3. **The target slot will be erased.** Type exactly what you see (`install-a` or `install-b`) and press Enter. Slot sasaran akan dipadam. Taip arahan yang dipaparkan dan tekan Enter.
-4. **Keep power on through all eight stages.** The modem restarts automatically and SSH disconnects. Jangan matikan modem sepanjang lapan langkah. Modem akan dimulakan semula secara automatik dan sambungan SSH akan terputus.
+4. **Wait for BACKGROUND STARTED.** You can then close Termius or PuTTY. Keep the modem powered and connected to the internet. It restarts automatically after verification.
+   **Tunggu PEMASANGAN LATAR BERMULA.** Selepas itu, anda boleh menutup Termius atau PuTTY. Pastikan bekalan kuasa dan Internet modem kekal aktif. Modem akan dimulakan semula secara automatik selepas pengesahan.
+
+### Lost the connection? · Sambungan terputus?
+
+Reconnect to stock SSH before reboot and check the latest progress. **Do not run the installer again.**
+
+Sambung semula ke SSH sistem asal sebelum modem dimulakan semula dan semak kemajuan. **Jangan jalankan pemasang sekali lagi.**
+
+~~~sh
+cat /tmp/junwrt-install/progress
+~~~
+
+The log clears on reboot. If it is missing, stopped or unclear, keep power on and contact support. Background installation applies only to first-time installs. Disconnects were simulated offline. Live Wi-Fi testing is pending.
+
+Log dipadam apabila modem dimulakan semula. Jika log tiada, terhenti atau kurang jelas, jangan matikan modem. Hubungi penjual. Pemasangan latar hanya untuk pemasangan pertama. Ujian Wi-Fi pada modem sebenar masih belum dijalankan.
 
 ### After restart · Selepas modem dimulakan semula
 
