@@ -1,5 +1,12 @@
 # Changelog
 
+## Build 54 · JunWRT and KhairulWRT
+
+- SQM starts disabled on fresh installs. HTB + fq_codel is the default queue. CAKE remains available.
+- Zero disables either direction. Clearing Shape download removes the SQM redirect. Active shaping pauses firewall flow offload in both directions.
+- Cellular receive work uses CPUs 2 and 3. Ethernet receive work uses CPU 1. For the original policy set telstra_sqm.main.balanced_rps to 0, commit telstra_sqm and restart during maintenance.
+- Tested offline. Performance varies by network. Reboot, UDP and upgrade tests on hardware are pending.
+
 ## JunWRT 52 and KhairulWRT 53
 
 Activation waits for verified factory data and ignores temporary interface addresses. Matching signed Kernel 4 keys remain usable on the same device. Old keys tied to lost random addresses may need reissue. Signature and expiry checks still apply. Tested offline.

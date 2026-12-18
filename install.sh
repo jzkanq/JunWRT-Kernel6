@@ -253,7 +253,11 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$1" = parked51 ]; then
+if [ "$1" = parked53 ]; then
+ [ "$mode" = switch ] && [ "$prefix" = "kseller-" ] && [ "$attempts" = 05 ] && [ "$build" = 53 ] || die version
+elif [ "$1" = parked52 ]; then
+ [ "$mode" = switch ] && [ "$prefix" = "" ] && [ "$attempts" = 05 ] && [ "$build" = 52 ] || die version
+elif [ "$1" = parked51 ]; then
  [ "$mode" = switch ] && [ "$prefix" = "kseller-" ] && [ "$attempts" = 05 ] && [ "$build" = 51 ] || die version
 elif [ "$1" = parked49 ]; then
  [ "$mode" = switch ] && [ "$prefix" = "" ] && [ "$attempts" = 05 ] && [ "$build" = 49 ] || die version
@@ -266,9 +270,9 @@ elif [ "$1" = parked47 ]; then
 elif [ "$attempts" = 03 ]; then
  [ "$build" = 46 ] || die version
 elif [ "$prefix" = kseller- ]; then
- [ "$build" -ge 53 ] || die version
+ [ "$build" -ge 54 ] || die version
 else
- [ "$build" -ge 52 ] || die version
+ [ "$build" -ge 54 ] || die version
 fi
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
@@ -290,6 +294,10 @@ load_release current
 if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/cb3f1ea5b89119effe69c8012a5ca89150714b34
+  load_release parked53
+ fi
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/e18c1adc7b9c59ea2ba05a93ef83bf82d6bbd584
   load_release parked51
  fi
@@ -299,6 +307,10 @@ if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; the
  fi
 elif [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/cb3f1ea5b89119effe69c8012a5ca89150714b34
+  load_release parked52
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/e18c1adc7b9c59ea2ba05a93ef83bf82d6bbd584
   load_release parked49
