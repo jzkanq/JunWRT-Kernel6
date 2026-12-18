@@ -253,14 +253,16 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$1" = parked48 ]; then
+if [ "$1" = parked50 ]; then
+ [ "$mode" = switch ] && [ "$prefix" = kseller- ] && [ "$attempts" = 05 ] && [ "$build" = 50 ] || die version
+elif [ "$1" = parked48 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 48 ] || die version
 elif [ "$1" = parked47 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 47 ] || die version
 elif [ "$attempts" = 03 ]; then
  [ "$build" = 46 ] || die version
 elif [ "$prefix" = kseller- ]; then
- [ "$build" -ge 50 ] || die version
+ [ "$build" -ge 51 ] || die version
 else
  [ "$build" -ge 49 ] || die version
 fi
@@ -281,7 +283,13 @@ helper=$(digest blockdev)
 load_release current
 # Older parked images can share the same five-attempt record. Select the
 # signed manifest only for stock return. The full pair is rechecked below.
-if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
+if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; then
+ case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/69ab32cb929ef38c39b8f9d35a01b348335a1bee
+  load_release parked50
+ fi
+elif [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/6ab54e9b0d087b29a83a432c9a3ae2eda72a3986

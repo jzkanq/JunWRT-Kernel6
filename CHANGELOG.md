@@ -1,5 +1,9 @@
 # Changelog
 
+## KhairulWRT build 51
+
+Fresh installations use `KhairulWRT 2.4G` and `KhairulWRT 5G`. Saved Wi-Fi names and passwords are preserved on upgrade. Standard JunWRT remains on build 49.
+
 ## KhairulWRT build 50
 
 The reseller installer selects build 50. Its Overview shows KhairulWRT and a small Made by JunWRT credit beside the shield. The modem illustration also appears on narrow screens. The network hostname is unchanged. Standard JunWRT stays on build 49.

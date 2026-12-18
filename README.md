@@ -5,7 +5,7 @@ OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT
 | Edition | Build | Login and Overview |
 | --- | --- | --- |
 | JunWRT | 49 | JunWRT mark and wordmark on login, original device name on Overview |
-| KhairulWRT | 50 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
+| KhairulWRT | 51 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
 
 ## Install with PuTTY or Termius · Pasang melalui PuTTY atau Termius
 
@@ -22,6 +22,10 @@ curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.
 ~~~
 
 ### KhairulWRT edition · Edisi KhairulWRT
+
+Fresh installs use **KhairulWRT 2.4G** and **KhairulWRT 5G**. OTA keeps saved Wi-Fi names and passwords.
+
+Pemasangan baharu menggunakan **KhairulWRT 2.4G** dan **KhairulWRT 5G**. Kemas kini OTA mengekalkan nama dan kata laluan Wi-Fi yang disimpan.
 
 Use this command **instead of the one above** for KhairulWRT. Check the name before confirming. Both installers erase the target slot. The reseller edition has a separate signed update feed.
 
@@ -116,7 +120,7 @@ Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/re
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49 or KhairulWRT build 50, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49 or KhairulWRT build 50 or 51, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
 
 **JunWRT**
 

@@ -27,7 +27,7 @@ Run simulations on an isolated Linux host with Python, sh, OpenSSL, gzip and cor
 Sign the second asset directory separately. Run the installer simulations for each edition with both signed manifests present.
 
 ~~~sh
-python3 tools/sign-manifest.py /secure/kernel6.pem --kseller --assets ../kseller-assets --tag r35-kseller-b50 --build 50
+python3 tools/sign-manifest.py /secure/kernel6.pem --kseller --assets ../kseller-assets --tag r35-kseller-b51 --build 51
 KSELLER=1 python3 tests/installer.py ../kseller-assets
 ~~~
 
