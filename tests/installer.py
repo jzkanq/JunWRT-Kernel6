@@ -21,7 +21,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
  for cmd,body in {'id':'echo 0','uname':'if [ "$1" = -m ]; then echo aarch64; else cat kernel; fi','ls':'test "$1" = -lnL || exit 1; cat listing','curl':'while [ "$1" != -o ]; do url=$1; shift; done; case "${url##*/}" in *.gz) dir=$ASSETS;; *) dir=$REPO;; esac; cp "$dir/${url##*/}" "$2"; if [ -f tamper ] && [ "${url##*/}" = manifest.json ]; then echo x >>"$2"; fi','blockdev':'case "$1" in --getro) cat ro;; --setro) echo 1 >ro;; --setrw) echo 0 >ro;; esac','reboot':'touch rebooted','dmesg':'cat log','sync':':','df':'printf "a\\na b c 800000\\n"','hexdump':'for arg do last=$arg; done; case "$last" in */record) od -An -tx1 "$last";; *) od -An -tx1;; esac | tr -d " \\n"'}.items():
   put('bin/'+cmd,'#!/bin/sh\n'+body+'\n');P('bin/'+cmd).chmod(0o755)
  for n,k,size in [(1,'misc',1024),(50,'user_data',1),(26,'boot_a',65536),(27,'rootfs_sig_a',1024),(28,'rootfs_a',524288),(39,'boot_b',65536),(40,'rootfs_sig_b',1024),(41,'rootfs_b',524288)]:
-  put(f'sys/class/block/mmcblk0p{n}/start',str(n*600000))
+  put(f'sys/class/block/mmcblk0p{n}/start',str({1: 64, 26: 552000, 27: 617536, 28: 618560, 39: 1345600, 40: 1411136, 41: 1412160}.get(n,n*600000)))
   for key,val in [('dev','179:1'),('uevent','PARTNAME='+k),('size',str(size))]:put(f'sys/class/block/mmcblk0p{n}/'+key,val+'\n')
   put(f'dev/mmcblk0p{n}','stock')
  put('sys/class/block/mmcblk0/size','30547968')
@@ -45,7 +45,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   initial=bytes(2048)+bytes.fromhex('00414230000000000f0201000e020100')
   misc.write_bytes(initial)
   put('listing','brw------- 1 0 0 179, 1 date node')
-  put('sys/class/block/mmcblk0p50/start',str(dest*600000));run('install',False)
+  put('sys/class/block/mmcblk0p50/start',str({28:618560,41:1412160}[dest]));run('install',False)
   put('sys/class/block/mmcblk0p50/start','30000000')
   for bad in ['','brw------- 1 0 0 179, 2 date node','brw------- 1 0 0 180, 1 date node','crw------- 1 0 0 179, 1 date node','brw------- 1 0 0 179, 1 date node\nextra']:
    put('listing',bad);run('check',False)

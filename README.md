@@ -37,13 +37,13 @@ Verify the trial boot · Semak but percubaan
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --resume
 ~~~
 
-Wait for at least 90 seconds of healthy network and SSH service before checking. Build 44 renews the active JunWRT slot’s three attempts after every healthy start. The bootloader is expected to choose stock on the next start after three consecutive failed attempts. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
+Wait for at least 90 seconds of healthy network and SSH service before checking. Build 45 renews the active JunWRT slot’s three attempts after every healthy start. The bootloader is expected to choose stock on the next start after three consecutive failed attempts. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
 
 Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 44 memulihkan tiga percubaan selepas setiap but yang sihat. Jika pengesahan gagal, jangan mulakan semula modem. Hubungi penjual.
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 44
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 45
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
@@ -52,17 +52,17 @@ Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 44 me
 
 ## Existing Carbon modems · Modem Carbon sedia ada
 
-**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 44. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 45. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
-**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 44, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
+**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 45, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
 
 ~~~sh
 ( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
 ~~~
 
-If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Renewal starts only after build 44 boots successfully. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
+If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Renewal starts only after build 45 boots successfully. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
 
-Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 44 even if an older package was ready.
+Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 45 even if an older package was ready.
 
 Back up settings and use **System → JunWRT Update** on eligible slot A installations. Build 38 removes the two bare Cloudflare overrides from saved DNS settings and ignores them on future dnsmasq starts. Custom upstream servers and domain-specific mappings stay in place.
 

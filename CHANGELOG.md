@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 45
+
+Starts the stock 2.5G WAN service when the MDIO device is available. Checks partition offsets and retries HTTPS for up to 60 seconds during resume. Retains the TCP fix and three-attempt renewal. The MDIO interface is unconfirmed on 6.12. Cold-start WAN and physical fallback still need hardware testing. OTA remains slot A only.
+
 ## Changes in build 44
 
 After a healthy startup, JunWRT restores the active trial slot to three attempts and verifies the record. The stock slot stays available. The installer’s read-only resume check now confirms the counter. Both slot directions were simulated. Physical bootloader fallback is unverified.

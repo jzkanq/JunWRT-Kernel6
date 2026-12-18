@@ -121,6 +121,7 @@ device_matches(){
  END { exit !(NR==1 && ok) }'
 }
 part(){
+ case "$1:$(attr "$1" start)" in 1:64|26:552000|27:617536|28:618560|39:1345600|40:1411136|41:1412160) ;; *) die "partition offset $1";; esac
  mm=$(attr "$1" dev) || die "sysfs device $1"
  device_matches "$(node "$1")" "$mm" || die "device $1"
  attr "$1" uevent | grep -qx "PARTNAME=$2" || die "partition $1"
@@ -188,6 +189,20 @@ base=https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main
 download(){
  curl --proto '=https' --proto-redir '=https' -fsL --retry 3 --connect-timeout 20 --max-time 600 "$1" -o "$2" || die download
 }
+if [ "$mode" = resume ]; then
+say "Checking internet connectivity for up to 60 seconds..." "Menyemak sambungan Internet sehingga 60 saat..."
+ online=0
+ for i in 1 2 3 4 5 6 7 8 9 10; do
+  if curl -fsS --max-time 5 "$base/manifest.json" -o "$L/manifest.json"; then online=1; break; fi
+  sleep 1
+ done
+ if [ "$online" = 1 ]; then say "Internet check passed" "Semakan Internet berjaya"
+ else
+  say "Internet check failed. Check SIM, APN and DNS." "Semakan Internet gagal. Semak SIM, APN dan DNS."
+  ip route show default | awk '{for(i=1;i<NF;i++) if($i=="dev")print "WAN=" $(i+1)}'
+  die download
+ fi
+fi
 # Only the public key fingerprint is pinned here.
 for f in ota-public.pem manifest.json manifest.sig; do
  download "$base/$f" "$L/$f"
@@ -203,7 +218,7 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-[ "$build" -ge 44 ] || die version
+[ "$build" -ge 45 ] || die version
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
 bytes=$(field system_bytes)
