@@ -40,7 +40,7 @@ die(){
    signature|'untrusted key') reason='Tandatangan atau kunci tidak sah.';;
    download) reason='Muat turun atau semakan fail gagal.';;
    memory|space) reason='Memori atau ruang tidak mencukupi.';;
-   retries) reason='Tiga percubaan but belum disahkan. Jangan mulakan semula modem. Hubungi penjual.';;
+   retries) reason='Percubaan but belum disahkan. Jangan mulakan semula modem. Hubungi penjual.';;
    'wait for bootguard') reason='Tunggu sehingga proses permulaan selesai.';;
    stock|*stock*) reason='Gunakan sistem asal yang serasi.';;
    *recovery*) reason='Status pemulihan belum disahkan.';;
@@ -101,7 +101,7 @@ slot_plan() {
     done
     case "$recovery" in a) keep=$a;; b) keep=$b;; esac
     case "$keep" in 0[1-9a-f]??01??) ;; *) return 1;; esac
-    trial=0f030000
+    trial=0f${attempts}0000
     saved=0e${keep#??}
     case "$recovery" in a) records=$saved$trial;; b) records=$trial$saved;; esac
     printf '%s %s %s %s %s %s\n' "$recovery" "$target" "$boot_part" "$root_part" "$boot_digest" "0041423000000000$records"
@@ -198,6 +198,15 @@ if [ "$mode" = switch ] && [ "$(uname -r)" = 6.12.118 ]; then
  exit 0
 fi
 base=https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main
+attempts=05
+# A parked build 46 retains its original trial count and signed image pair.
+if [ "$mode" = switch ]; then
+ case "$s:$(record)" in
+  a:00414230000000000e0[0-7]010[01]0d030000|b:00414230000000000d0300000e0[0-7]010[01])
+   attempts=03
+   base=${base%/*}/31bb3429cd8c97e1b7b50e04ad305207bcc56e2a;;
+ esac
+fi
 download(){
  curl --proto '=https' --proto-redir '=https' -fsL --retry 3 --connect-timeout 20 --max-time 600 "$1" -o "$2" || die download
 }
@@ -230,7 +239,11 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-[ "$build" -ge 46 ] || die version
+if [ "$attempts" = 03 ]; then
+ [ "$build" = 46 ] || die version
+else
+ [ "$build" -ge 47 ] || die version
+fi
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
 bytes=$(field system_bytes)
@@ -253,19 +266,19 @@ if [ "$mode" = resume ]; then
  [ -f /tmp/junwrt-tries.ok ] || die retries
  verified=$(record)
  case "$s:$verified" in
-  a:00414230000000000f0300000e0[0-7]010[01]|b:00414230000000000e0[0-7]010[01]0f030000) ;;
+  a:00414230000000000f0500000e0[0-7]010[01]|b:00414230000000000e0[0-7]010[01]0f050000) ;;
   *) die retries;;
  esac
 say "FIRMWARE_SHA256=PASS FLASH=NO REBOOT=NO" "SHA256 sah. Tiada perubahan atau mula semula."
 say "[PASS] Boot verified" "[LULUS] But disahkan"
-say "Verified Carbon build $build on $s. Three attempts restored. Stock fallback retained." "Carbon binaan $build disahkan pada slot $s. Tiga percubaan but dipulihkan. Slot asal dikekalkan."
+say "Verified Carbon build $build on $s. Five attempts restored. Stock fallback retained." "Carbon binaan $build disahkan pada slot $s. Lima percubaan but dipulihkan. Slot asal dikekalkan."
  exit 0
 fi
 initial=$(record)
 if [ "$mode" = switch ]; then
  case "$s:$initial" in
-  a:00414230000000000e0[0-7]010[01]0d030000) switch_byte=2060;;
-  b:00414230000000000d0300000e0[0-7]010[01]) switch_byte=2056;;
+  a:00414230000000000e0[0-7]010[01]0d${attempts}0000) switch_byte=2060;;
+  b:00414230000000000d${attempts}00000e0[0-7]010[01]) switch_byte=2056;;
   *) die retries;;
  esac
  say "Return to JunWRT $t. No image will be overwritten." "Kembali ke JunWRT $t. Imej tidak akan ditulis semula."

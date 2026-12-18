@@ -37,13 +37,13 @@ Verify the trial boot · Semak but percubaan
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --resume
 ~~~
 
-Wait for at least 90 seconds of healthy network and SSH service before checking. Build 46 renews the active JunWRT slot’s three attempts after every healthy start. The bootloader is expected to choose stock on the next start after three consecutive failed attempts. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
+Wait for at least 90 seconds of healthy network and SSH service before checking. Build 47 renews the active JunWRT slot’s five attempts after every healthy start. The bootloader is expected to choose stock on the next start after five counted unsuccessful attempts. Some abnormal restarts skip counting. Physical fallback remains unverified. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
 
-Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 44 memulihkan tiga percubaan selepas setiap but yang sihat. Jika pengesahan gagal, jangan mulakan semula modem. Hubungi penjual.
+Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 47 memulihkan lima percubaan selepas setiap but yang sihat. Jika pengesahan gagal, jangan mulakan semula modem. Hubungi penjual.
 
 ## Firmware specifications
 
-- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 46
+- OpenWrt 25.12.6 · Linux 6.12.118 · ARM64 · build 47
 - 4G LTE and 5G NR Band Lock with saved selections
 - Modem DNS with Cloudflare defaults and no ISP fallback on fresh installs
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
@@ -52,17 +52,17 @@ Tunggu sekurang-kurangnya 90 saat selepas rangkaian dan SSH stabil. Binaan 44 me
 
 ## Existing Carbon modems · Modem Carbon sedia ada
 
-**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 46. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 47. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
-**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 46, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
+**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 47, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
 
 ~~~sh
 ( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
 ~~~
 
-If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Renewal starts only after build 46 boots successfully. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
+If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Five-attempt renewal starts only after build 47 boots successfully. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
 
-Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 46 even if an older package was ready.
+Press Ctrl+F5 on JunWRT Update. Check for updates again and download build 47 even if an older package was ready.
 
 Back up settings and use **System → JunWRT Update** on eligible slot A installations. Build 38 removes the two bare Cloudflare overrides from saved DNS settings and ignores them on future dnsmasq starts. Custom upstream servers and domain-specific mappings stay in place.
 
@@ -72,7 +72,7 @@ Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/re
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 46, confirmed working stock, valid licence, stable power and backups. Save this command before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 47, confirmed working stock, valid licence, stable power and backups. Save this command before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
 
 ~~~sh
 curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.sh | sh -s -- --switch
@@ -84,7 +84,7 @@ Confirm the displayed destination to restart. The manager backs up the 16-byte r
 
 ## Advanced use
 
-Use `sh install.sh --check` for a read-only check or `sh install.sh --install-first-time` to skip the menu and keep the target confirmation. A successful check cannot prove licence validity. Installation sets three trial attempts.
+Use `sh install.sh --check` for a read-only check or `sh install.sh --install-first-time` to skip the menu and keep the target confirmation. A successful check cannot prove licence validity. Installation sets five trial attempts.
 
 - `--trial` verifies an already staged, exact image pair before changing bootctrl and rebooting. Use only from healthy stock. Do not repeat after a failed boot.
 - If you downloaded [install.sh](install.sh) locally on the modem, use `bash install.sh --check` and `bash install.sh --install-first-time` with Bash, or substitute `sh` on stock BusyBox. Use only one installation method.

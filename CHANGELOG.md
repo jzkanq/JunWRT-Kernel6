@@ -1,5 +1,9 @@
 # Changelog
 
+## Changes in build 47
+
+Five trial attempts on either layout. Renewal requires 90 seconds of continuous health and preserves the confirmed stock record. The Linux rescue threshold also moves to five. Stock return supports matching parked build 46 images. OTA remains limited to eligible slot A installations. Some restart paths skip counting. Hardware fallback still needs testing.
+
 ## Changes in build 46
 
 Optional System > Boot Slot Manager and SSH --switch for healthy JunWRT and confirmed stock. Preserves trial renewal. Simulated only. Stock return requires matching signed images and intact slot metadata.

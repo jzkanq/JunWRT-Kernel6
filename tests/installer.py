@@ -67,7 +67,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   assert all(str(i)+'/8' in report for i in range(1,9))
   print(report)
   assert P('rebooted').exists();P('rebooted').unlink()
-  expected=initial[:-8]+bytes.fromhex('0e0201000f030000' if a=='a' else '0f0300000e020100')
+  expected=initial[:-8]+bytes.fromhex('0e0201000f050000' if a=='a' else '0f0500000e020100')
   assert misc.read_bytes()==expected
   misc.write_bytes(initial)
   assert misc.read_bytes()==initial and not P('rebooted').exists()
@@ -75,6 +75,8 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   before=[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]
   run('switch',False)
   parked=bytearray(expected);off=2056 if b=='a' else 2060;parked[off]=13
+  mismatch=parked.copy();mismatch[off+1]=3;misc.write_bytes(mismatch)
+  run('switch',False);assert misc.read_bytes()==mismatch
   exhausted=parked.copy();exhausted[off+1]=0;misc.write_bytes(exhausted)
   run('switch',False);assert misc.read_bytes()==exhausted
   misc.write_bytes(parked)
@@ -92,7 +94,7 @@ print(json.load(open(sys.argv[2]))[sys.argv[4][2:]])
   run('trial')
   assert before==[P(f'dev/mmcblk0p{n}').stat().st_mtime_ns for n in (dest,boot)]
   assert P('rebooted').exists();P('rebooted').unlink()
-  assert misc.read_bytes()==initial[:-8]+bytes.fromhex('0e0201000f030000' if a=='a' else '0f0300000e020100')
+  assert misc.read_bytes()==initial[:-8]+bytes.fromhex('0e0201000f050000' if a=='a' else '0f0500000e020100')
   assert P(f'dev/mmcblk0p{root}').read_bytes()==saved
   put('proc/cmdline',f'bootslot={b} root=./dev/mmcblk0p{dest}\n')
   put('kernel','6.12.118');put('etc/telstra-image','612-39');put('tmp/bootguard.ok','')
