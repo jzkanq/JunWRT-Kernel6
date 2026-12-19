@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 58 · JunWRT and KhairulWRT
+
+- Fixes activation waiting for hardware information on devices with missing or blank factory address files.
+- Keeps existing valid IDs and Kernel 4 key matching. If the usual addresses are unavailable, the modem checks the factory 5 GHz address, then its storage chip ID. Unexpected changes and malformed addresses still stop activation.
+- Keep your saved key. If an old key still reports a different ID, ask your seller about signed migration. Both editions tested offline. Hardware confirmation is pending.
+
 ## Build 57
 
 Both editions recognise additional verified factory addresses for Kernel 4 keys. If an old key still fails because its original address is unavailable, ask your seller for a signed migration. Keep your working key and back up your settings. Offline tested only.

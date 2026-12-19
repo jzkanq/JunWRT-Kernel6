@@ -4,8 +4,8 @@ OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT
 
 | Edition | Build | Login and Overview |
 | --- | --- | --- |
-| JunWRT | 57 | JunWRT mark and wordmark on login, original device name on Overview |
-| KhairulWRT | 57 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
+| JunWRT | 58 | JunWRT mark and wordmark on login, original device name on Overview |
+| KhairulWRT | 58 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
 
 **Red 2.5G port** — Fresh installations and factory resets use this port for LAN access at `192.168.1.1`. Disconnect any upstream cable first. An upgrade that retains network settings keeps the existing port role, including wired WAN.
 
@@ -114,9 +114,9 @@ Pada modem yang sama, cuba kunci lama di **System → Activation & License** sel
 
 ## Existing Carbon modems · Modem Carbon sedia ada
 
-**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 57. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 58. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
-**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 57, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
+**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 58, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
 
 ~~~sh
 ( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
@@ -134,7 +134,7 @@ Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/re
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49, 52, 54, 55, 56 or 57, or KhairulWRT build 50, 51, 53, 54, 55, 56 or 57, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49, 52, 54, 55, 56, 57 or 58, or KhairulWRT build 50, 51, 53, 54, 55, 56, 57 or 58, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
 
 **JunWRT**
 
