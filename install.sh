@@ -253,7 +253,9 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$1" = parked55 ]; then
+if [ "$1" = parked56 ]; then
+ [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 56 ] || die version
+elif [ "$1" = parked55 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 55 ] || die version
 elif [ "$1" = parked54 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 54 ] || die version
@@ -274,9 +276,9 @@ elif [ "$1" = parked47 ]; then
 elif [ "$attempts" = 03 ]; then
  [ "$build" = 46 ] || die version
 elif [ "$prefix" = kseller- ]; then
- [ "$build" -ge 56 ] || die version
+ [ "$build" -ge 57 ] || die version
 else
- [ "$build" -ge 56 ] || die version
+ [ "$build" -ge 57 ] || die version
 fi
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
@@ -297,6 +299,10 @@ load_release current
 # signed manifest only for stock return. The full pair is rechecked below.
 if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/10ba3a725751c76c4e3da7cb335e6ab874c03f35
+  load_release parked56
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/e6db400d0d3819ac0a735be3b6f97d88c65406eb
   load_release parked55
@@ -319,6 +325,10 @@ if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; the
  fi
 elif [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/10ba3a725751c76c4e3da7cb335e6ab874c03f35
+  load_release parked56
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/e6db400d0d3819ac0a735be3b6f97d88c65406eb
   load_release parked55

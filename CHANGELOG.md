@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 57
+
+Both editions recognise additional verified factory addresses for Kernel 4 keys. If an old key still fails because its original address is unavailable, ask your seller for a signed migration. Keep your working key and back up your settings. Offline tested only.
+
 ## Build 56 · JunWRT and KhairulWRT
 
 - Activation checks the startup inventory before selecting a factory address. If the Wi-Fi field was absent at startup, verified WAN and LAN records are alternatives. An expected field that fails verification triggers a retry.
