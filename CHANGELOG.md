@@ -1,5 +1,12 @@
 # Changelog
 
+## Build 56 · JunWRT and KhairulWRT
+
+- Activation checks the startup inventory before selecting a factory address. If the Wi-Fi field was absent at startup, verified WAN and LAN records are alternatives. An expected field that fails verification triggers a retry.
+- The activation page retries through a second status channel and explains missing data. Signed keys matching known hardware identities remain supported.
+- The red 2.5G port joins LAN on fresh installs and factory resets. Disconnect upstream cables first. Settings-preserving upgrades retain existing WAN configurations.
+- Tested offline. Physical link speed, hardware recovery and live upgrade verification are pending.
+
 ## Build 55 · JunWRT and KhairulWRT
 
 - Wait for the factory Wi-Fi address before displaying a Machine ID. The activation page retries automatically and ignores stale cached IDs.

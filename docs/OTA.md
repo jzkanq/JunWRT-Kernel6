@@ -15,7 +15,7 @@ Pin the printed public key fingerprint in install.sh and distribute that install
 For a regular release, audit both profiles and place the audited root.gz, boot-a.gz and boot-b.gz in the assets directory. Build the bundled helper with the SDK command in src/blockdev.c. Use the existing private key and the corresponding release tag and build number.
 
 ~~~sh
-python3 tools/sign-manifest.py /secure/kernel6.pem --assets ../assets --tag r35-b55 --build 55
+python3 tools/sign-manifest.py /secure/kernel6.pem --assets ../assets --tag r35-b56 --build 56
 openssl dgst -sha256 -verify ota-public.pem -signature manifest.sig manifest.json
 python3 tests/installer.py ../assets
 ~~~
@@ -27,7 +27,7 @@ Run simulations on an isolated Linux host with Python, sh, OpenSSL, gzip and cor
 Sign the second asset directory separately. Run the installer simulations for each edition with both signed manifests present.
 
 ~~~sh
-python3 tools/sign-manifest.py /secure/kernel6.pem --kseller --assets ../kseller-assets --tag r35-kseller-b55 --build 55
+python3 tools/sign-manifest.py /secure/kernel6.pem --kseller --assets ../kseller-assets --tag r35-kseller-b56 --build 56
 KSELLER=1 python3 tests/installer.py ../kseller-assets
 ~~~
 
@@ -35,7 +35,7 @@ Publish KhairulWRT OTA packages under `carbon-kseller-N` and the signed `meteor2
 
 ## OTA plan
 
-Build 55 keeps the existing usign feed and key separate from the installer PEM. Existing clients remain slot A only. Do not send a slot B router the A-only sysupgrade package.
+Build 56 keeps the existing usign feed and key separate from the installer PEM. Existing clients remain slot A only. Do not send a slot B router the A-only sysupgrade package.
 
 1. Read exactly one bootslot and root from /proc/cmdline. Match a with mmcblk0p28 and boot_a p26, or b with mmcblk0p41 and boot_b p39. Reject missing, duplicate or mismatched values.
 2. Check meteor2 identity, partition names, device numbers, sizes, bootguard, crash markers and compatible boot digest for the active slot. Display the detected slot even when no upgrade is eligible.
