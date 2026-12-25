@@ -52,9 +52,9 @@ Choose **1 for English** or **2 for Bahasa Melayu**, then press Enter. The remai
 Pilih **1 untuk bahasa Inggeris** atau **2 untuk Bahasa Melayu**, kemudian tekan Enter. Arahan seterusnya akan dipaparkan dalam bahasa pilihan anda.
 
 1. **Wait for CHECK PASSED / Tunggu SEMAKAN LULUS.** If you see STOP, send the error to your seller. Jika tertera BERHENTI, hantar mesej ralat kepada penjual.
-2. **Enter your JUN code.** If you need a code, press Enter to exit, send the modem ID and edition to your seller, then run the same command again. The code stays hidden while you type. Never post your code or key publicly.
+2. **Copy the modem ID.** In PuTTY, drag across the ID to copy it. In Termius, select it and tap Copy. Send the ID and edition to your seller. Leave the window open. Paste your JUN code and press Enter. The code stays hidden. Press `1` then Enter to show the ID again, or Enter alone to exit safely.
 
-   **Masukkan kod JUN.** Jika belum ada kod, tekan Enter untuk keluar. Hantar ID modem dan edisi kepada penjual, kemudian jalankan semula arahan tadi. Kod tidak dipaparkan semasa ditaip. Jangan kongsi kod atau kunci secara terbuka.
+   **Salin ID modem.** Dalam PuTTY, seret tetikus untuk memilih dan menyalin ID. Dalam Termius, pilih ID dan tekan Salin. Hantar ID dan edisi kepada penjual. Biarkan tetingkap terbuka. Tampal kod JUN dan tekan Enter. Kod tidak dipaparkan. Tekan `1` dan Enter untuk melihat ID semula, atau Enter sahaja untuk keluar.
 3. **The target slot will be erased.** Type exactly what you see (`install-a` or `install-b`) and press Enter. Slot sasaran akan dipadam. Taip arahan yang dipaparkan dan tekan Enter.
 4. **Wait for BACKGROUND STARTED.** You can then close Termius or PuTTY. Keep the modem powered and connected to the internet. It restarts automatically after verification.
    **Tunggu PEMASANGAN LATAR BERMULA.** Selepas itu, anda boleh menutup Termius atau PuTTY. Pastikan bekalan kuasa dan Internet modem kekal aktif. Modem akan dimulakan semula secara automatik selepas pengesahan.

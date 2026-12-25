@@ -664,15 +664,25 @@ stage_activation(){
 }
 
 stock_identity || { say 'Cannot read the modem ID. No changes made.' 'ID modem tidak dapat dibaca. Tiada perubahan.'; die hardware-id; }
-say "Modem ID: $detected" "ID modem: $detected"
+[ "$mode" != check ] || printf '%s
+' "$detected"
 if [ "$mode" = check ]; then
 say "FLASH=NO REBOOT=NO" "Tiada perubahan. Modem tidak dimulakan semula."
  exit 0
 fi
 
 [ "$build" -ge 60 ] || { say 'This release does not include automatic activation.' 'Versi ini belum menyokong pengaktifan automatik.'; die activation-version; }
-say 'No code yet? Press Enter to exit and send the modem ID to your seller.' 'Belum ada kod? Tekan Enter untuk keluar dan hantar ID modem kepada penjual.'
-say 'Enter your JUN code or full activation key (hidden)' 'Masukkan kod JUN atau kunci pengaktifan penuh (tersembunyi)'
+# The ID is public to the seller. Keep the credential hidden throughout.
+# Ctrl+C in a terminal sends an interrupt. Ignore it only while waiting here.
+trap '' INT
+while :; do
+ printf '\n'
+ say "Modem ID for $edition" "ID modem untuk $edition"
+ printf '\n%s\n\n' "$detected"
+ say 'PuTTY automatically copies selected text. In Termius, select the ID and tap Copy.' 'PuTTY menyalin teks yang dipilih secara automatik. Dalam Termius, pilih ID dan tekan Salin.'
+ say 'Send the ID to your seller. You can leave this window open.' 'Hantar ID kepada penjual. Biarkan tetingkap ini terbuka sementara menunggu.'
+ say '1 + Enter shows the ID again. Enter alone exits safely.' 'Tekan 1 dan Enter untuk paparkan ID semula. Tekan Enter sahaja untuk keluar.'
+ say 'Paste your JUN code or full key here, then press Enter. Input is hidden.' 'Tampal kod JUN atau kunci penuh di sini dan tekan Enter. Input disembunyikan.'
 # Probe silent read on synthetic input, never on the installer pipe.
 if ! [ -t 0 ] </dev/tty; then
  die terminal
@@ -680,17 +690,23 @@ elif (printf '%s\n' ok | (IFS= read -rs probe && [ "$probe" = ok ])) 2>/dev/null
  IFS= read -rs download_token </dev/tty || download_token=
 elif command -v stty >/dev/null 2>&1; then
  saved_tty=$(stty -g </dev/tty) || die terminal
- trap 'stty "$saved_tty" </dev/tty; exit 1' INT HUP TERM
+ trap 'stty "$saved_tty" </dev/tty; exit 1' HUP TERM
  stty -echo </dev/tty || die terminal
  IFS= read -r download_token </dev/tty || download_token=
  stty "$saved_tty" </dev/tty || die terminal
- trap 'exit 1' INT HUP TERM
+ trap 'exit 1' HUP TERM
 else
  say 'Cannot hide input. Close this session without entering a code.' 'Input tidak dapat disembunyikan. Tutup sesi ini tanpa memasukkan kod.'
  die terminal
 fi
 echo
-[ -n "$download_token" ] || { say "Cancelled. No changes." "Dibatalkan. Tiada perubahan."; exit 0; }
+ case "$download_token" in
+  1|"$detected") continue;;
+  '') say 'Cancelled. No changes.' 'Dibatalkan. Tiada perubahan.'; exit 0;;
+  *) break;;
+ esac
+done
+trap 'exit 1' INT HUP TERM
 resolve_key || { say 'Check the code, edition and modem ID.' 'Semak kod, edisi dan ID modem.'; die activation; }
 say "Key verified for $edition" "Kunci disahkan untuk $edition"
 say "WARNING: Slot $t will be erased. The modem will restart." "AMARAN: Slot $t akan dipadam. Modem akan dimulakan semula."
