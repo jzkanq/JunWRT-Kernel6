@@ -87,7 +87,7 @@ say "STOP - Keep power on. Save the error and contact support." "BERHENTI - Jang
 
  fi
  restore
- rm -f "$L"/boot "$L"/root "$L"/download "$L"/blockdev "$L"/record "$L"/log "$L"/manifest.json "$L"/manifest.sig "$L"/ota-public.pem
+ rm -f "$L"/id.pem "$L"/id-sigs "$L"/boot "$L"/root "$L"/download "$L"/blockdev "$L"/record "$L"/log "$L"/manifest.json "$L"/manifest.sig "$L"/ota-public.pem
  rmdir "$L"
 }
 trap cleanup EXIT
@@ -253,7 +253,9 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$1" = parked57 ]; then
+if [ "$1" = parked58 ]; then
+ [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 58 ] || die version
+elif [ "$1" = parked57 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 57 ] || die version
 elif [ "$1" = parked56 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 56 ] || die version
@@ -302,6 +304,10 @@ load_release current
 if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/770c696bf4ee44bca718d22878482f248e5c80ab
+  load_release parked58
+ fi
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/d1cedd573c57d51c59cf344ed95388b8dc6d2e21
   load_release parked57
  fi
@@ -331,6 +337,10 @@ if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; the
  fi
 elif [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  base=${base%/*}/770c696bf4ee44bca718d22878482f248e5c80ab
+  load_release parked58
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   base=${base%/*}/d1cedd573c57d51c59cf344ed95388b8dc6d2e21
   load_release parked57
@@ -400,23 +410,279 @@ say "Check stock health and licence independently." "Pastikan sistem asal stabil
 say "PREFLIGHT=PASS" "Semakan awal berjaya."
 say "[PASS] CHECK PASSED" "[LULUS] SEMAKAN LULUS"
 say "Keep slot $s | Target slot $t" "Slot $s dikekalkan | Slot sasaran $t"
+[ "$mode" != guide ] || mode=install
+if [ "$mode" = install ] || [ "$mode" = check ]; then
+set +x
+download_brand=junwrt
+[ "$prefix" != kseller- ] || download_brand=kseller
+PUB_KEY="$L/id.pem"
+cat >"$PUB_KEY" <<'PUBLIC_KEY'
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxCbdxNv+qlLcyVGbki4c
+OywEAX9lzPCpUJKksaWoU4ioaamz7Gv+FxfQBwt9SeXhrtND86+umbiwocygLqph
+P/ISaiwk6QJTqvUT9uaHpmYAQsIzaMxF9oWO3EpnGBrnlkxLNKCARE14KoqBACJ4
+Too1L791daeRAOO09OhRr/6boWd4l56cYJ+sTQx0v7FMOS4gJPnufcEwbXcXT1Zm
+pS4MWSaJIAPjrG5bu/iiTv7Piowvu1G4Aj+OvjBhQagOa06SJ5RrkvZptX/ofl5p
+QLqHK2djcJ8pkPyqYy2HmcLNGvjU1loaHqnYQPYlwyySeVDRXM+/TBZXzSXcHcv0
+DwIDAQAB
+-----END PUBLIC KEY-----
+PUBLIC_KEY
+factory_cid() {
+	local f cid
+	for f in /sys/block/mmcblk0/device/cid /sys/class/block/mmcblk0/device/cid /sys/block/mmcblk0boot0/device/cid; do
+		[ -r "$f" ] || continue
+		cid=$(tr -d ' \r\n' < "$f" | tr A-F a-f)
+		case "$cid" in ''|*[!0-9a-f]*|00000000000000000000000000000000|ffffffffffffffffffffffffffffffff) continue;; esac
+		[ "${#cid}" = 32 ] && { echo "$cid"; return 0; }
+	done
+	return 1
+}
+
+# Return 2 only for confirmed absence or a verified blank factory file.
+factory_mac() {
+	local f="/mnt/vendor/nvcfg/$1" mac expected actual
+	expected=$(awk -v path="nvcfg/$1" '$2==path {print $1}' "$L/id-sigs") || return 1
+	if [ -z "$expected" ]; then
+		[ ! -e "$f" ] && [ ! -L "$f" ] && return 2
+		return 1
+	fi
+	[ -f "$f" ] && [ ! -L "$f" ] || return 1
+	actual=$(sha256sum "$f" 2>/dev/null) || return 1
+	[ "${actual%% *}" = "$expected" ] || return 1
+	mac=$(head -n 1 "$f" | tr -d ' :\r\n\t-' | tr a-f A-F)
+	if [ -z "$mac" ]; then
+		# A blank first line alone is insufficient. Reject hidden data and bad reads.
+		local bytes
+		bytes=$({ LC_ALL=C tr -d ' \t\r\n' < "$f" || echo error; } | wc -c) || return 1
+		[ "$bytes" -eq 0 ] || return 1
+	else
+		case "$mac" in 000000000000|*[!0-9A-F]*|?[13579BDF]*) return 1;; esac
+		[ "${#mac}" = 12 ] || return 1
+	fi
+	actual=$(sha256sum "$f" 2>/dev/null) || return 1
+	[ "${actual%% *}" = "$expected" ] || return 1
+	[ -n "$mac" ] || return 2
+	echo "$mac"
+}
+
+derive_mid() {
+	local h
+	h=$(printf 'JunWRT-AW1000:%s:%s' "$1" "$2" | sha256sum | awk '{print toupper($1)}')
+	[ "${#h}" = 64 ] || return 1
+	echo "$h" | awk '{printf "AW1K-%s-%s-%s-%s\n",substr($1,1,4),substr($1,5,4),substr($1,9,4),substr($1,13,4)}'
+}
+
+get_machine_id() {
+    local cid h
+    cid=$(factory_cid) || return 2
+    h=$(printf 'JunWRT:machine:v2:%s' "$cid" | sha256sum | awk '{print toupper($1)}')
+    [ "${#h}" = 64 ] || return 2
+    printf '%s\n' "$h" | awk '{printf "JUN6-%s-%s-%s-%s\n",substr($1,1,4),substr($1,5,4),substr($1,9,4),substr($1,13,4)}'
+}
+legacy_machine_id() {
+	local cid mac f
+	[ -d /mnt/vendor/nvcfg ] && [ -s "$L/id-sigs" ] || return 1
+	cid=$(factory_cid) || return 2
+	for f in wifi_24g_mac wan_mac lan_mac wifi_5g_mac; do
+		if mac=$(factory_mac "$f"); then
+			derive_mid "$cid" "$mac"
+			return $?
+		else
+			[ "$?" = 2 ] || return 3
+		fi
+	done
+	# Same CID-only derivation already accepted by matches_mid on previous builds.
+	derive_mid "$cid" ""
+}
+
+
+matches_mid() {
+	local cid f mac
+	[ -n "$1" ] && [ -n "$2" ] || return 1
+	[ "$1" = "$2" ] && return 0
+	cid=$(factory_cid) || return 1
+	for f in wifi_5g_mac wan_mac lan_mac; do
+		mac=$(factory_mac "$f") || continue
+		[ "$1" = "$(derive_mid "$cid" "$mac")" ] && return 0
+	done
+	[ "$1" = "$(derive_mid "$cid" "")" ]
+}
+
+# Only reached after verification of the original signature. A third field
+# authorizes exactly this signed token on one verified canonical device ID.
+verified_migration() {
+    local original proof
+    [ -n "$2" ] || return 1
+    case "$1" in *.*.*) ;; *) return 1;; esac
+    original=${1%.*}
+    proof=${1##*.}
+    case "$original" in *.*.*) return 1;; esac
+    case "$proof" in ''|*[!A-Za-z0-9+/=]*) return 1;; esac
+    printf '%s' "$proof" | openssl base64 -d -A > "$3/proof" || return 1
+    printf 'JunWRT-AW1000-migration-v1\n%s\n%s\n' "$2" "$original" > "$3/binding" || return 1
+    openssl dgst -sha256 -verify "$PUB_KEY" -signature "$3/proof" "$3/binding" >/dev/null 2>&1
+}
+
+verify_token_str() {
+	local token="$1"
+	local current_mid="$2"
+
+	# Strip PEM headers if present
+	token=$(echo "$token" | sed -e 's/-----BEGIN JUNWRT LICENSE-----//g' -e 's/-----END JUNWRT LICENSE-----//g' | tr -d ' \r\n\t')
+
+	local p_b64=$(echo "$token" | cut -d'.' -f1)
+	local s_b64=$(echo "$token" | cut -d'.' -f2)
+
+	if [ -z "$p_b64" ] || [ -z "$s_b64" ]; then
+		return 1
+	fi
+
+	if [ ! -f "$PUB_KEY" ]; then
+		return 2
+	fi
+
+	local tmp_dir
+	tmp_dir=$(mktemp -d /tmp/junwrt_lic.XXXXXX) || return 1
+
+	# Decode payload and signature
+	if command -v base64 >/dev/null 2>&1; then
+		echo "$p_b64" | base64 -d > "$tmp_dir/payload.json" 2>/dev/null
+		echo "$s_b64" | base64 -d > "$tmp_dir/sig.bin" 2>/dev/null
+	fi
+	if [ ! -s "$tmp_dir/payload.json" ]; then
+		echo "$p_b64" | openssl base64 -d -A > "$tmp_dir/payload.json" 2>/dev/null
+		echo "$s_b64" | openssl base64 -d -A > "$tmp_dir/sig.bin" 2>/dev/null
+	fi
+
+	# Verify cryptographic signature with OpenSSL
+	openssl dgst -sha256 -verify "$PUB_KEY" -signature "$tmp_dir/sig.bin" "$tmp_dir/payload.json" >/dev/null 2>&1
+	local res=$?
+
+	if [ $res -ne 0 ]; then
+		rm -rf "$tmp_dir"
+		return 3
+	fi
+
+	# Check Machine ID match
+	local lic_mid=$(sed -n 's/.*"machine_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$tmp_dir/payload.json" 2>/dev/null)
+	if [ -z "$lic_mid" ]; then
+		lic_mid=$(grep -o '"machine_id":"[^"]*"' "$tmp_dir/payload.json" 2>/dev/null | cut -d'"' -f4)
+	fi
+	case "$lic_mid" in
+        AW1K-*) current_mid=$(legacy_machine_id) || { rm -rf "$tmp_dir"; return 4; };;
+        JUN6-*) [ "$lic_mid" = "$current_mid" ] || { rm -rf "$tmp_dir"; return 4; };;
+        *) rm -rf "$tmp_dir"; return 4;;
+    esac
+    if ! matches_mid "$lic_mid" "$current_mid"  &&
+           ! verified_migration "$token" "$current_mid" "$tmp_dir"; then
+		rm -rf "$tmp_dir"
+		return 4
+	fi
+
+	# Check expiration if present
+	local exp=$(sed -n 's/.*"expires_at"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p' "$tmp_dir/payload.json" 2>/dev/null)
+	if [ -z "$exp" ]; then
+		exp=$(grep -o '"expires_at":[0-9]*' "$tmp_dir/payload.json" 2>/dev/null | cut -d':' -f2)
+	fi
+	if [ -n "$exp" ] && [ "$exp" -gt 0 ]; then
+		local now=$(date +%s)
+		if [ "$now" -gt "$exp" ]; then
+			rm -rf "$tmp_dir"
+			return 5
+		fi
+	fi
+
+	rm -rf "$tmp_dir"
+	return 0
+}
+
+activation_url=https://junwrt-activation.jzkanqz.workers.dev/activation
+device_secret(){
+ local cid
+ cid=$(factory_cid) || return 1
+ printf 'JunWRT:activation:v1:%s:%s' "$download_brand" "$cid" | sha256sum | cut -d' ' -f1
+}
+activation_post(){
+ curl -q --proto '=https' -fs --connect-timeout 10 --max-time 30 --max-filesize 8100 \
+  --data-binary @- "$activation_url/$1/$download_brand" -H "$2"
+}
+
+legacy_snapshot(){
+ local n f h mac
+ [ -d /mnt/vendor/nvcfg ] || return 1
+ awk '$2=="/mnt/vendor/nvcfg" && $3=="ext4" {ok=1} END {exit !ok}' /proc/mounts || return 1
+ echo '# mounted factory partition' >"$L/id-sigs" || return 1
+ for n in wifi_24g_mac wan_mac lan_mac wifi_5g_mac; do
+  f=/mnt/vendor/nvcfg/$n
+  [ ! -L "$f" ] || return 1
+  [ -e "$f" ] || continue
+  [ -f "$f" ] || return 1
+  h=$(sha256sum "$f") || return 1
+  printf '%s  nvcfg/%s\n' "${h%% *}" "$n" >>"$L/id-sigs" || return 1
+ done
+ legacy=$(legacy_machine_id) || return 1
+ cid=$(factory_cid) || return 1
+ candidates="$detected $legacy $(derive_mid "$cid" "")"
+ for n in wifi_5g_mac wan_mac lan_mac; do
+  if mac=$(factory_mac "$n"); then candidates="$candidates $(derive_mid "$cid" "$mac")"; fi
+ done
+}
+stock_identity(){
+ local candidates n
+ detected=$(get_machine_id) || return 1
+ legacy_snapshot || candidates=$detected
+ ids=$(for n in $candidates; do printf %s "$n" | sha256sum | cut -d' ' -f1; done | awk '{printf "%s%s",NR==1?"":",",$1}')
+}
+resolve_key(){
+ local code
+ case "$download_token" in
+  *.*) ;;
+  *)
+   code=$(printf %s "$download_token" | tr -d ' -' | tr a-z A-Z)
+   case "$code" in JUN*) code=${code#JUN};; *) return 1;; esac
+   [ "${#code}" = 16 ] || return 1
+   download_token=$(printf %s "$code" | activation_post redeem "X-Device-IDs: $ids") || return 1;;
+ esac
+ case "$download_token" in ''|*[!A-Za-z0-9+/=.]*|*.*.*.*) return 1;; esac
+ [ "${#download_token}" -le 8100 ] || return 1
+ (set +e; verify_token_str "$download_token" "$detected") || return 1
+ case "$download_token" in
+  *.*.*) download_mid=$(legacy_machine_id) || return 1;;
+  *) download_mid=$(printf %s "${download_token%%.*}" | openssl base64 -d -A |
+     sed -n 's/.*"machine_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p');;
+ esac
+ case "$download_mid" in ''|*[!A-F0-9WKJUN-]*) return 1;; esac
+}
+stage_activation(){
+ local secret answer
+ [ "$(get_machine_id)" = "$detected" ] || return 1
+ secret=$(device_secret) || return 1
+ answer=$(printf 'header = "Authorization: Bearer %s"\nheader = "X-Machine-ID: %s"\ndata = "%s"\n' \
+  "$download_token" "$download_mid" "$secret" |
+  curl -q -K - --proto '=https' -fs --connect-timeout 10 --max-time 30 --max-filesize 32 "$activation_url/stage/$download_brand") || return 1
+ [ "$answer" = OK ]
+}
+
+stock_identity || { say 'Cannot read the modem ID. No changes made.' 'ID modem tidak dapat dibaca. Tiada perubahan.'; die hardware-id; }
+say "Modem ID: $detected" "ID modem: $detected"
 if [ "$mode" = check ]; then
 say "FLASH=NO REBOOT=NO" "Tiada perubahan. Modem tidak dimulakan semula."
  exit 0
 fi
-if [ "$mode" = guide ]; then
-say 'No changes yet.' 'Belum ada perubahan.'
-say '1  Install JunWRT' '1  Pasang JunWRT'
-say '0  Exit safely' '0  Keluar dengan selamat'
- printf '%s' "$(say 'Choose [0]: ' 'Pilih [0]: ')"
- read -r choice </dev/tty || choice=0
- if [ "$choice" != 1 ]; then
-say "Cancelled. FLASH=NO REBOOT=NO" "Dibatalkan. Tiada perubahan."
-  exit 0
- fi
- mode=install
-fi
-if [ "$mode" = install ]; then
+
+[ "$build" -ge 60 ] || { say 'This release does not include automatic activation.' 'Versi ini belum menyokong pengaktifan automatik.'; die activation-version; }
+say 'No code yet? Press Enter to exit and send the modem ID to your seller.' 'Belum ada kod? Tekan Enter untuk keluar dan hantar ID modem kepada penjual.'
+say 'Enter your JUN code or full activation key (hidden)' 'Masukkan kod JUN atau kunci pengaktifan penuh (tersembunyi)'
+saved_tty=$(stty -g </dev/tty) || die download
+trap 'stty "$saved_tty" </dev/tty; exit 1' INT HUP TERM
+stty -echo </dev/tty || die download
+IFS= read -r download_token </dev/tty || download_token=
+stty "$saved_tty" </dev/tty || die download
+trap 'exit 1' INT HUP TERM
+echo
+[ -n "$download_token" ] || { say "Cancelled. No changes." "Dibatalkan. Tiada perubahan."; exit 0; }
+resolve_key || { say 'Check the code, edition and modem ID.' 'Semak kod, edisi dan ID modem.'; die activation; }
+say "Key verified for $edition" "Kunci disahkan untuk $edition"
 say "WARNING: Slot $t will be erased. The modem will restart." "AMARAN: Slot $t akan dipadam. Modem akan dimulakan semula."
 
 else
@@ -451,7 +717,12 @@ verify_record(){
 encode_record >"$L/record" || die encoding
 verify_record
 fetch(){
- download "$1" "$L/download"
+ case "$1" in
+  */root.gz|*/boot-a.gz|*/boot-b.gz)
+   private_fetch "$download_brand/$build/${1##*/}" "$L/download" 268435456 "$2" || die download;;
+  */bin/blockdev-arm64) download "$1" "$L/download";;
+  *) die download;;
+ esac
  [ "$(hash "$L/download")" = "$2" ] || die download
 }
 bd=$(command -v blockdev || true)
@@ -482,6 +753,7 @@ step 3 'Downloading boot image' 'Memuat turun imej but'
  fetch "$url/boot-$t.gz" "$gz"
  gzip -dc "$L/download" >"$L/boot"
  [ "$(hash "$L/root")" = "$rootsha" ] && [ "$(hash "$L/boot")" = "$bootsha" ] || die payload
+ stage_activation || die activation-stage
  write_image(){
   guard
   unlock "$1"
@@ -500,6 +772,7 @@ step 6 'Installing boot image' 'Memasang imej but'
  pair || die verification
 say "READBACK=PASS" "[LULUS] Data yang ditulis telah disahkan."
 else
+if [ "$mode" = install ]; then stage_activation || die activation-stage; fi
 say "FLASH=NO" "Imej tidak ditulis semula."
 fi
 pair || die "exact staged images required"
@@ -538,6 +811,41 @@ if [ "$mode" != install ]; then
  install_confirmed
  return
 fi
+
+private_fetch() (
+ set +x
+ umask 077
+ case "$download_token" in ''|*[!A-Za-z0-9+/=.]* ) exit 1;; esac
+ case "$download_mid" in ''|*[!A-F0-9WKJUN-]*) exit 1;; esac
+ [ "${#download_token}" -le 8100 ] || exit 1
+ brand=${1%%/*}
+ rest=${1#*/}
+ version_id=${rest%%/*}
+ asset=${rest#*/}
+ case "$brand" in junwrt|kseller) ;; *) exit 1;; esac
+ case "$version_id" in ''|*[!0-9]*) exit 1;; esac
+ case "$asset" in boot-a.gz|boot-b.gz|root.gz|update.bin) ;; *) exit 1;; esac
+ openssl enc -aes-256-ctr -pbkdf2 -iter 10000 -md sha256 -pass stdin >/dev/null 2>&1 <<EOF || exit 1
+probe
+EOF
+ tmp=$(mktemp -d "$2.private.XXXXXX") || exit 1
+ trap 'rm -f "$tmp/data" "$tmp/plain"; rmdir "$tmp"' EXIT
+ url="https://github.com/jzkanq/JunWRT-Kernel6/releases/download/protected-$brand-$version_id/$asset.enc"
+ curl -q --proto '=https' --proto-redir '=https' -fsSL --max-filesize "$(( $3 + 16 ))" --connect-timeout 20 --max-time 600 -o "$tmp/data" "$url" || exit 1
+ sum=$(sha256sum "$tmp/data") || exit 1
+ if [ "$asset" = update.bin ] && command -v phase >/dev/null 2>&1; then phase Authorizing || exit 1; fi
+ reply=$(printf 'header = "Authorization: Bearer %s"\nheader = "X-Machine-ID: %s"\n' "$download_token" "$download_mid" |
+ curl -q -K - --proto '=https' -fs --connect-timeout 15 --max-time 45 --max-filesize 256 -X POST \
+ -H "X-Asset-SHA256: ${sum%% *}" -w ':%{http_code}' "https://junwrt-downloads.jzkanqz.workers.dev/v1/$1") || exit 1
+ case "$reply" in *:200) pass=${reply%:200};; *) exit 1;; esac
+ [ "${#pass}" = 64 ] || exit 1
+ case "$pass" in *[!a-f0-9]*) exit 1;; esac
+ if [ "$asset" = update.bin ] && command -v phase >/dev/null 2>&1; then phase Decrypting || exit 1; fi
+ printf '%s\n' "$pass" | openssl enc -d -aes-256-ctr -pbkdf2 -iter 10000 -md sha256 -pass stdin -in "$tmp/data" -out "$tmp/plain" || exit 1
+ plain_hash=$(sha256sum "$tmp/plain") || exit 1
+ [ "${plain_hash%% *}" = "$4" ] || exit 1
+ mv -f "$tmp/plain" "$2" || exit 1
+)
 
 # Keep a private log across SSH sessions, including a failed job's final message.
 state=/tmp/junwrt-install

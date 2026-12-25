@@ -5,10 +5,10 @@
   "boot_a_gz": "07f46722928ab5e131aa8291efd379ecb3b9af6d6fc517254f0d8a027b27bdac",
   "boot_b": "f7ee3cee090fd681dc2d2a49d69cdc216485cf423435a4cc6def27a4b71dd464",
   "boot_b_gz": "bf7653870665253a1781325eeb9e98c2e81664fad205a7c98b21a640d2f876c2",
-  "build": 58,
-  "root": "36e8d8b51f338c6680cff26075fd7d66c1e3d550c047897da20acea679061d28",
-  "root_gz": "422111cae9100564f21cbd702f3babef1cc6ab43d98a47a96416249566fdc369",
-  "system": "6e046c4bc978e3a118d0f7dbcaccb453fcedb70c5ec43c991360b84eb900f434",
-  "system_bytes": 37554835,
-  "tag": "r35-b58"
+  "build": 60,
+  "root": "0f1b7dfaa433bc8b8abf548b296e2b788853d30dc844d3d31be0bf590e2efe10",
+  "root_gz": "2e91bf10a63b7af45f65dd93b5fa862cb74523c9e4a0406c6a721a9e26e9c06a",
+  "system": "72debf05aeda0a0d34c335a7cb7489339c82e26f01fa509af44ae98432d87cce",
+  "system_bytes": 37563943,
+  "tag": "r35-b60"
 }

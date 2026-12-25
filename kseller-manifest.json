@@ -5,10 +5,10 @@
   "boot_a_gz": "07f46722928ab5e131aa8291efd379ecb3b9af6d6fc517254f0d8a027b27bdac",
   "boot_b": "f7ee3cee090fd681dc2d2a49d69cdc216485cf423435a4cc6def27a4b71dd464",
   "boot_b_gz": "bf7653870665253a1781325eeb9e98c2e81664fad205a7c98b21a640d2f876c2",
-  "build": 58,
-  "root": "5044b6d18b4b58a64c98551cda10ca620f57f8d0aa19e9bdbc50872ca197fd03",
-  "root_gz": "9ad781d440e47b11120bafc49a35f12c89435325d64b057afaf6f48b8c86488e",
-  "system": "f98490516bddd1d176bfd542a53c49d44d0dea8ab5dd5f5fd937a536e84ac102",
-  "system_bytes": 37691267,
-  "tag": "r35-kseller-b58"
+  "build": 60,
+  "root": "9816c70b982b3c82f68ec489f126fefd3fab2ff15e88413f47eb04907510d394",
+  "root_gz": "42fa3911b652bf4d5708dde1734f4bad0e5b7b137d6d85bd16516223049bf53c",
+  "system": "d8af779a41ebe56b744f1d1160d60056cddcbad91d6d55b7797e8afa14e4acb6",
+  "system_bytes": 37700375,
+  "tag": "r35-kseller-b60"
 }

@@ -1,11 +1,15 @@
 # JunWRT Carbon r3.5
 
+**Build 60 · Release candidate.** Offline and service checks passed. Physical boot, automatic activation and recovery still need hardware testing. USB and RJ11 are outside this build.
+
+**Binaan 60 · Calon keluaran.** Ujian luar talian dan perkhidmatan lulus. But, pengaktifan automatik dan pemulihan pada modem sebenar belum disahkan. USB dan RJ11 belum disertakan.
+
 OpenWrt firmware for the Telstra 5G Modem 2 (Arcadyan AW1000 Ultra, meteor2 / MT6890).
 
 | Edition | Build | Login and Overview |
 | --- | --- | --- |
-| JunWRT | 58 | JunWRT mark and wordmark on login, original device name on Overview |
-| KhairulWRT | 58 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
+| JunWRT | 60 | JunWRT mark and wordmark on login, original device name on Overview |
+| KhairulWRT | 60 | Shield, Made by JunWRT credit and branded Overview with modem illustration |
 
 **Red 2.5G port** — Fresh installations and factory resets use this port for LAN access at `192.168.1.1`. Disconnect any upstream cable first. An upgrade that retains network settings keeps the existing port role, including wired WAN.
 
@@ -48,7 +52,9 @@ Choose **1 for English** or **2 for Bahasa Melayu**, then press Enter. The remai
 Pilih **1 untuk bahasa Inggeris** atau **2 untuk Bahasa Melayu**, kemudian tekan Enter. Arahan seterusnya akan dipaparkan dalam bahasa pilihan anda.
 
 1. **Wait for CHECK PASSED / Tunggu SEMAKAN LULUS.** If you see STOP, send the error to your seller. Jika tertera BERHENTI, hantar mesej ralat kepada penjual.
-2. **Press 1 to continue or 0 to exit.** Tekan 1 untuk meneruskan atau 0 untuk keluar. Press Enter after your choice. Tekan Enter selepas memilih.
+2. **Enter your JUN code.** If you need a code, press Enter to exit, send the modem ID and edition to your seller, then run the same command again. The code stays hidden while you type. Never post your code or key publicly.
+
+   **Masukkan kod JUN.** Jika belum ada kod, tekan Enter untuk keluar. Hantar ID modem dan edisi kepada penjual, kemudian jalankan semula arahan tadi. Kod tidak dipaparkan semasa ditaip. Jangan kongsi kod atau kunci secara terbuka.
 3. **The target slot will be erased.** Type exactly what you see (`install-a` or `install-b`) and press Enter. Slot sasaran akan dipadam. Taip arahan yang dipaparkan dan tekan Enter.
 4. **Wait for BACKGROUND STARTED.** You can then close Termius or PuTTY. Keep the modem powered and connected to the internet. It restarts automatically after verification.
    **Tunggu PEMASANGAN LATAR BERMULA.** Selepas itu, anda boleh menutup Termius atau PuTTY. Pastikan bekalan kuasa dan Internet modem kekal aktif. Modem akan dimulakan semula secara automatik selepas pengesahan.
@@ -68,6 +74,10 @@ The log clears on reboot. If it is missing, stopped or unclear, keep power on an
 Log dipadam apabila modem dimulakan semula. Jika log tiada, terhenti atau kurang jelas, jangan matikan modem. Hubungi penjual. Pemasangan latar hanya untuk pemasangan pertama. Ujian Wi-Fi pada modem sebenar masih belum dijalankan.
 
 ### After restart · Selepas modem dimulakan semula
+
+On a fresh install, reconnect with Wi-Fi password `junwrt88`, open [192.168.1.1](http://192.168.1.1/) and change both the Wi-Fi and admin passwords immediately. OTA keeps saved settings.
+
+Untuk pemasangan baharu, sambung semula dengan kata laluan Wi-Fi `junwrt88`, buka [192.168.1.1](http://192.168.1.1/) dan terus tukar kata laluan Wi-Fi dan pentadbir. OTA mengekalkan tetapan yang disimpan.
 
 On fresh installations log in as `root` with password `junwrt`. Change it immediately on an isolated LAN.
 
@@ -95,6 +105,10 @@ curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.
 
 ## Activation · Pengaktifan
 
+Keep the modem online after its first restart. Check **System → Activation & License** for automatic activation. A signed key needs matching download access for this edition. Contact your seller if an old key works locally but cannot download.
+
+Biarkan modem bersambung ke Internet selepas but pertama. Semak pengaktifan automatik di **System → Activation & License**. Jika kunci lama masih aktif tetapi muat turun gagal, hubungi penjual untuk semakan akses edisi anda.
+
 **Before updating**, save your original activation key privately. Older updaters may require you to enter it again. If the page is waiting for hardware information, let it retry. If it keeps waiting, contact your seller before requesting a new key.
 
 **Sebelum kemas kini**, simpan kunci pengaktifan asal anda di tempat selamat. Anda mungkin perlu memasukkannya semula selepas kemas kini daripada versi lama. Jika halaman masih menunggu maklumat perkakasan, biarkan sistem mencuba lagi. Hubungi penjual jika masalah berterusan.
@@ -113,6 +127,14 @@ Pada modem yang sama, cuba kunci lama di **System → Activation & License** sel
 - Experimental RJ11. Ringing and two-way audio remain unverified.
 
 ## Existing Carbon modems · Modem Carbon sedia ada
+
+**Builds 55–58, slot A only.** Back up first. Confirm download access with your seller. Run this once to add encrypted updates, then open **System → JunWRT Update**. This step updates only the updater. Do not use the stock installer on a running JunWRT system.
+
+**Binaan 55–58, slot A sahaja.** Buat sandaran dahulu dan sahkan akses muat turun dengan penjual. Jalankan arahan ini sekali untuk kemas kini terenkripsi. Kemudian buka **System → JunWRT Update**. Jangan gunakan pemasang sistem asal semasa JunWRT sedang berjalan.
+
+~~~sh
+(set -eu; umask 077; t=$(mktemp -d /tmp/jw.XXXXXX); cd "$t"; trap 'cd /; rm -rf "$t"' EXIT; u=https://github.com/jzkanq/JunWRT-Kernel6/releases/download/ota-bridge-1; for f in ota.tgz ota.sig; do curl -q -fsSL --proto '=https' --proto-redir '=https' --max-filesize 32768 --max-time 60 "$u/$f" -o "$f"; done; echo '624ec0fd673f7e8ddb6863a8c6e88b04d1622cb69a1daabcab47dbc859330ad8  ota.tgz' | sha256sum -c -; usign -V -p /etc/junwrt-ota.pub -m ota.tgz -x ota.sig; tar -xzf ota.tgz; sh bridge.sh)
+~~~
 
 **Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 58. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
 
@@ -134,7 +156,7 @@ Jika GitHub memaparkan 1.1.1.1 atau 1.0.0.1, buka [skrip pembaikan DNS](tools/re
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49, 52, 54, 55, 56, 57 or 58, or KhairulWRT build 50, 51, 53, 54, 55, 56, 57 or 58, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49, 52, 54, 55, 56, 57, 58 or 60, or KhairulWRT build 50, 51, 53, 54, 55, 56, 57, 58 or 60, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
 
 **JunWRT**
 

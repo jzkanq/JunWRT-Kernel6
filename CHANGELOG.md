@@ -1,3 +1,7 @@
+## Carbon r3.5 Build 60 · Release candidate
+
+Both editions add encrypted downloads, JUN6 device IDs and first-boot activation by seller code. Existing valid AW1K bindings remain supported. Adds connection recovery checks, saved radio settings, SQM queue protection and four-core receive steering. The red port stays LAN on fresh installs. Existing WAN settings are preserved. Internal storage support is opt-in for matching hardware. Physical performance, boot and recovery remain unverified.
+
 # Changelog
 
 ## Build 58 · JunWRT and KhairulWRT
