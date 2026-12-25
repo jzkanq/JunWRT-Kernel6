@@ -673,12 +673,22 @@ fi
 [ "$build" -ge 60 ] || { say 'This release does not include automatic activation.' 'Versi ini belum menyokong pengaktifan automatik.'; die activation-version; }
 say 'No code yet? Press Enter to exit and send the modem ID to your seller.' 'Belum ada kod? Tekan Enter untuk keluar dan hantar ID modem kepada penjual.'
 say 'Enter your JUN code or full activation key (hidden)' 'Masukkan kod JUN atau kunci pengaktifan penuh (tersembunyi)'
-saved_tty=$(stty -g </dev/tty) || die download
-trap 'stty "$saved_tty" </dev/tty; exit 1' INT HUP TERM
-stty -echo </dev/tty || die download
-IFS= read -r download_token </dev/tty || download_token=
-stty "$saved_tty" </dev/tty || die download
-trap 'exit 1' INT HUP TERM
+# Probe silent read on synthetic input, never on the installer pipe.
+if ! [ -t 0 ] </dev/tty; then
+ die terminal
+elif (printf '%s\n' ok | (IFS= read -rs probe && [ "$probe" = ok ])) 2>/dev/null; then
+ IFS= read -rs download_token </dev/tty || download_token=
+elif command -v stty >/dev/null 2>&1; then
+ saved_tty=$(stty -g </dev/tty) || die terminal
+ trap 'stty "$saved_tty" </dev/tty; exit 1' INT HUP TERM
+ stty -echo </dev/tty || die terminal
+ IFS= read -r download_token </dev/tty || download_token=
+ stty "$saved_tty" </dev/tty || die terminal
+ trap 'exit 1' INT HUP TERM
+else
+ say 'Cannot hide input. Close this session without entering a code.' 'Input tidak dapat disembunyikan. Tutup sesi ini tanpa memasukkan kod.'
+ die terminal
+fi
 echo
 [ -n "$download_token" ] || { say "Cancelled. No changes." "Dibatalkan. Tiada perubahan."; exit 0; }
 resolve_key || { say 'Check the code, edition and modem ID.' 'Semak kod, edisi dan ID modem.'; die activation; }
