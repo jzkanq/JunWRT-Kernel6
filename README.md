@@ -136,13 +136,9 @@ Pada modem yang sama, cuba kunci lama di **System → Activation & License** sel
 (set -eu; umask 077; t=$(mktemp -d /tmp/jw.XXXXXX); cd "$t"; trap 'cd /; rm -rf "$t"' EXIT; u=https://github.com/jzkanq/JunWRT-Kernel6/releases/download/ota-bridge-1; for f in ota.tgz ota.sig; do curl -q -fsSL --proto '=https' --proto-redir '=https' --max-filesize 32768 --max-time 60 "$u/$f" -o "$f"; done; echo '624ec0fd673f7e8ddb6863a8c6e88b04d1622cb69a1daabcab47dbc859330ad8  ota.tgz' | sha256sum -c -; usign -V -p /etc/junwrt-ota.pub -m ota.tgz -x ota.sig; tar -xzf ota.tgz; sh bridge.sh)
 ~~~
 
-**Carbon builds 36–41 on slot A** — Run this updater patch over SSH before checking for build 58. Older updaters cannot check remaining boot attempts. It backs up and repairs the OTA helpers and update page. It does not flash or reboot. Wait for any active download to finish first.
+**Build 54 or earlier** - Plaintext firmware downloads have been retired. Contact your seller with the installed build and active slot before upgrading. Keep the modem powered on. The bridge above only supports builds 55-58 on slot A.
 
-**Carbon binaan 36–41 pada slot A** — Sebelum menyemak binaan 58, tunggu muat turun selesai dan jalankan arahan ini sekali melalui SSH. Skrip ini membuat sandaran dan membaiki fail kemas kini tanpa memasang perisian tegar atau memulakan semula modem.
-
-~~~sh
-( f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/tools/repair-ota.sh -o "$f" && echo 'b5958d58b174f930e98260ba3ffa6765b63f6d84c69a3c37d83008a8968dbe01  '"$f" | sha256sum -c - && sh "$f" )
-~~~
+**Binaan 54 atau lebih lama** - Muat turun perisian tegar tanpa penyulitan telah dihentikan. Beritahu penjual nombor binaan dan slot aktif sebelum menaik taraf. Biarkan modem terus dihidupkan. Arahan di atas hanya untuk binaan 55-58 pada slot A.
 
 If the updater blocks installation, stop and contact support before rebooting. The updater patch cannot restore exhausted attempts. Build 49 includes the corrected crash check from build 48. If an older build cannot verify its remaining attempts, keep power on and contact support. A modem already back on stock needs separate recovery. Do not use the first-time installer to preserve an existing JunWRT installation.
 
