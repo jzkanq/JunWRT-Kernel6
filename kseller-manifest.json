@@ -1,0 +1,14 @@
+{
+  "blockdev": "a5b965048f9429cc63e008a031ecfe075d655d06873f594861cf6cae59dbb3f5",
+  "board": "telstra,meteor2",
+  "boot_a": "16197b1c4feec94afd207185c0b77c0df90f7b009af86af925f5a2b8b62bf707",
+  "boot_a_gz": "8da76fff682a727d9c3b51955ab36bdec3f240708237ab48bfb1410e8608bd81",
+  "boot_b": "2e39011a7c9a5d0b21b6e483bb15572f6b250777100fa20e0a8d83c37e3448a4",
+  "boot_b_gz": "53f256931d5d7cd658805265478b70fb835e1d460e9acbdd5017780f5169a27e",
+  "build": 66,
+  "root": "75a0aabb431019328db49a36b4b31596ab20ae4d789468a5cf8a05ad22b700ce",
+  "root_gz": "6c0651ec34f6b7e3bb4c38a85df951daa00bbb49cab815f0865f503d7f1e1b02",
+  "system": "4d894035bdac975a3bee813977d65de0687f1836bf2c2eb909db5dfb588425ce",
+  "system_bytes": 37781074,
+  "tag": "r35-kseller-b66"
+}
