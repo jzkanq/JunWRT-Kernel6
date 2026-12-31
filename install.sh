@@ -252,9 +252,9 @@ if [ -z "$prior" ]; then
 else
  [ "$mode" = switch ] || die version
  if [ ! -f "$L/slot-checks" ]; then
-  download "$base/bin/slot-checks-v1" "$L/slot-checks"
+  download "$base/bin/slot-checks-v2" "$L/slot-checks"
  fi
- [ "$(hash "$L/slot-checks")" = "9b5482818e273ad97bfe3133898aa6745c1b2342edd743c707b48d7d5755da1d" ] || die signature
+ [ "$(hash "$L/slot-checks")" = "7056dba76213b14bfd3195f0e3f921730b837b806daccd8e5d1843f01cb60eed" ] || die signature
  for f in manifest.json manifest.sig; do
   case "$f" in manifest.json) col=2;; manifest.sig) col=3;; esac
   awk -v id="${prefix}b$prior" -v col="$col" '$1==id {printf "%s",$col}' "$L/slot-checks" |
@@ -273,7 +273,9 @@ digest(){
 }
 [ "$(field board)" = telstra,meteor2 ] || die manifest-board
 build=$(field build)
-if [ "$1" = parked60 ]; then
+if [ "$1" = parked66 ]; then
+ [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 66 ] || die version
+elif [ "$1" = parked60 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 60 ] || die version
 elif [ "$1" = parked58 ]; then
  [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$build" = 58 ] || die version
@@ -302,9 +304,9 @@ elif [ "$1" = parked47 ]; then
 elif [ "$attempts" = 03 ]; then
  [ "$build" = 46 ] || die version
 elif [ "$prefix" = kseller- ]; then
- [ "$build" -ge 66 ] || die version
+ [ "$build" -ge 70 ] || die version
 else
- [ "$build" -ge 66 ] || die version
+ [ "$build" -ge 70 ] || die version
 fi
 tag=$(field tag)
 case "$tag" in ''|*[!A-Za-z0-9_-]*) die tag;; esac
@@ -325,6 +327,9 @@ load_release current
 # signed manifest only for stock return. The full pair is rechecked below.
 if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  load_release parked66
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   load_release parked60
  fi
@@ -354,6 +359,9 @@ if [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ "$prefix" = kseller- ]; the
  fi
 elif [ "$mode" = switch ] && [ "$attempts" = 05 ] && [ -z "$prefix" ]; then
  case "$t" in a) parked=$(node 28);; b) parked=$(node 41);; *) die target;; esac
+ if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
+  load_release parked66
+ fi
  if [ "$(head -c "$bytes" "$parked" | sha256sum | cut -d' ' -f1)" != "$system" ]; then
   load_release parked60
  fi

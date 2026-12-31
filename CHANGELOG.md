@@ -2,6 +2,12 @@
 
 [Installation](README.md) · [Updates](docs/OTA.md)
 
+## Carbon r3.5 Build 70 - Release candidate
+
+Both editions include expanded 5G signal and carrier aggregation views, SMS fixes and USSD. Update checks verify the edition and boot image before reporting the installed version as current. Older firmware stays on its compatible feed. Use 80 MHz for normal operation. Hardware acceptance is pending.
+
+Kedua-dua edisi menambah paparan isyarat 5G dan gabungan pembawa, pembaikan SMS serta USSD. Semakan kemas kini mengesahkan edisi dan imej but. Kekalkan 80 MHz untuk kegunaan biasa. Ujian pada modem sebenar belum selesai.
+
 ## Carbon r3.5 Build 66 · Release candidate
 
 JunWRT and KhairulWRT now include multicore CAKE, Wi-Fi transmit assistance and experimental recovery when a 160 MHz client gets stuck at a low transmit rate. Fresh installs use 80 MHz on 5 GHz. Keep this setting for normal use. Real-world throughput and boot recovery remain unverified.
@@ -20,4 +26,3 @@ Both editions add encrypted downloads, JUN6 device IDs and first-boot activation
 - IMEI, APN, TTL, IPv6 hop limit and neighbouring cell views
 - SMS inbox, reply and forwarding. Sending and modem storage are experimental.
 - Multicore CAKE and optional Wi-Fi transmit assistance. Throughput depends on the link and settings.
-- RJ11 calling is unfinished. Do not rely on it for calls.

@@ -4,9 +4,9 @@
 
 ## Verify startup · Sahkan but
 
-After a fresh Build 66 installation, use the command for your edition. It checks the installed images and boot status without flashing or restarting.
+After a fresh Build 70 installation, use the command for your edition. It checks the installed images and boot status without flashing or restarting.
 
-Selepas pemasangan baharu Binaan 66, pilih arahan mengikut edisi. Semakan ini tidak menulis imej atau memulakan semula modem.
+Selepas pemasangan baharu Binaan 70, pilih arahan mengikut edisi. Semakan ini tidak menulis imej atau memulakan semula modem.
 
 Wait for at least 90 seconds of healthy network and SSH service before checking. Each edition renews the active JunWRT slot’s five attempts after every healthy start. The bootloader is expected to choose stock on the next start after five counted unsuccessful attempts. Some abnormal restarts skip counting. Physical fallback remains unverified. A restart before the health check finishes can consume an attempt. If verification fails, keep power on and contact support.
 
@@ -60,7 +60,7 @@ Pada modem yang sama, cuba kunci lama di **System → Activation & License** sel
 
 ## Boot Slot Manager · Tukar slot
 
-**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49, 52, 54, 55, 56, 57, 58, 60 or 66, or KhairulWRT build 50, 51, 53, 54, 55, 56, 57, 58, 60 or 66, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
+**Experimental, simulated on both layouts.** Use only with healthy JunWRT build 49, 52, 54, 55, 56, 57, 58, 60, 66 or 70, or KhairulWRT build 50, 51, 53, 54, 55, 56, 57, 58, 60, 66 or 70, confirmed working stock, valid licence, stable power and backups. Save the command for your edition before switching. On JunWRT open **System → Boot Slot Manager** or use SSH. On stock use SSH.
 
 **JunWRT**
 

@@ -8,7 +8,8 @@
 
 | Installed version · Versi semasa | Update path · Cara kemas kini |
 | --- | --- |
-| Build 66 · Slot A | JunWRT Update for the matching edition and boot image · Ikut edisi dan imej but yang sepadan |
+| Build 70 - Slot A | Separate signed feed for each edition. Hardware testing pending. / Saluran bertandatangan mengikut edisi. Ujian modem belum selesai. |
+| Build 66 · Slot A | Keep the existing feed. Build 70 requires a different boot image · Kekalkan saluran semasa. Binaan 70 memerlukan imej but lain |
 | Build 60 · Slot A | Keep the compatible OTA channel. Build 66 needs a different boot image. · Kekalkan saluran OTA sedia ada. Binaan 66 memerlukan imej but yang berbeza. |
 | Builds 55–58 · Slot A | See the one-time updater below · Lihat arahan sekali sahaja di bawah |
 | Slot B, older or other builds · Slot B, binaan lama atau lain | Contact your seller with the build and active slot. Slot B OTA is unsupported. · Beritahu penjual nombor binaan dan slot aktif. OTA slot B tidak disokong. |

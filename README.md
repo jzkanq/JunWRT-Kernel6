@@ -1,6 +1,6 @@
 # JunWRT Carbon r3.5
 
-**Build 66 RC** · Telstra 5G Modem 2 (Arcadyan AW1000 Ultra) · OpenWrt 25.12.6 · Linux 6.12.118
+**Build 70 RC** · Telstra 5G Modem 2 (Arcadyan AW1000 Ultra) · OpenWrt 25.12.6 · Linux 6.12.118
 
 [What's new](CHANGELOG.md) · [Updates / Kemas kini](docs/OTA.md) · [Help / Bantuan](docs/HELP.md)
 
@@ -38,7 +38,7 @@ curl -fsSL https://raw.githubusercontent.com/jzkanq/JunWRT-Kernel6/main/install.
 
 | English · Press 1 | Bahasa Melayu · Tekan 2 |
 | --- | --- |
-| Wait for **CHECK PASSED** and check the edition and Build 66. | Tunggu **SEMAKAN LULUS** dan semak edisi serta Binaan 66. |
+| Wait for **CHECK PASSED** and check the edition and Build 70. | Tunggu **SEMAKAN LULUS** dan semak edisi serta Binaan 70. |
 | Send the modem ID and edition to your seller. In PuTTY, drag to copy. In Termius, select and tap Copy. | Hantar ID modem dan edisi kepada penjual. Di PuTTY, seret untuk menyalin. Di Termius, pilih dan tekan Salin. |
 | Paste your JUN code or full key. Input stays hidden. | Tampal kod JUN atau kunci penuh. Input disembunyikan. |
 | Confirm the target only when ready. Type exactly `install-a` or `install-b` as shown. | Sahkan slot sasaran apabila bersedia. Taip `install-a` atau `install-b` seperti yang dipaparkan. |

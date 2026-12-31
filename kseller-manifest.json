@@ -1,14 +1,14 @@
 {
   "blockdev": "a5b965048f9429cc63e008a031ecfe075d655d06873f594861cf6cae59dbb3f5",
   "board": "telstra,meteor2",
-  "boot_a": "16197b1c4feec94afd207185c0b77c0df90f7b009af86af925f5a2b8b62bf707",
-  "boot_a_gz": "8da76fff682a727d9c3b51955ab36bdec3f240708237ab48bfb1410e8608bd81",
-  "boot_b": "2e39011a7c9a5d0b21b6e483bb15572f6b250777100fa20e0a8d83c37e3448a4",
-  "boot_b_gz": "53f256931d5d7cd658805265478b70fb835e1d460e9acbdd5017780f5169a27e",
-  "build": 66,
-  "root": "75a0aabb431019328db49a36b4b31596ab20ae4d789468a5cf8a05ad22b700ce",
-  "root_gz": "6c0651ec34f6b7e3bb4c38a85df951daa00bbb49cab815f0865f503d7f1e1b02",
-  "system": "4d894035bdac975a3bee813977d65de0687f1836bf2c2eb909db5dfb588425ce",
-  "system_bytes": 37781074,
-  "tag": "r35-kseller-b66"
+  "boot_a": "52a24168bcc8bcf106bb3f6d4d8ca1fc28e0212179f8bcc5b17224f1b8b5481d",
+  "boot_a_gz": "8695d7868e3ed61ffbbf7160d8fc9f0117cd90883bf680fd3c600afae7b18201",
+  "boot_b": "a9b89f4427f19799f670f43023c81e42502625bd29890124c4d7bdf947bec04c",
+  "boot_b_gz": "302cdf39cb056e3e618e2bf3a7bbbfd17b486c0f0ed6b9d0993e904528f67189",
+  "build": 70,
+  "root": "3b7eeba0825884031a5ae8470235b6dcc066040e261dd158141a73a427c41c0d",
+  "root_gz": "a404da097461fd6cec45ff3707f43045d07df545e8cb7e6185adbb7f761d2c5a",
+  "system": "60645396cbb78822c4c8fda8b309b9404aca256dec128ba67f9f5c692107cfe3",
+  "system_bytes": 41657438,
+  "tag": "r35-kseller-b70"
 }
